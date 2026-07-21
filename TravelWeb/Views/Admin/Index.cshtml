@@ -1,0 +1,199 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_AdminLayout";
+    var recentBookings = ViewBag.RecentBookings as List<TravelWeb.Models.Booking>;
+    var topTours = ViewBag.TopTours as List<TravelWeb.Models.Tour>;
+    int rank = 1;
+}
+
+<!-- Stat Cards row 1 -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card indigo">
+            <div class="stat-card-icon"><i class="fas fa-map-marked-alt"></i></div>
+            <p>Tổng số Tour</p>
+            <h3>@ViewBag.TotalTours</h3>
+            <div class="trend"><i class="fas fa-arrow-up me-1"></i> Đang hoạt động</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card teal">
+            <div class="stat-card-icon"><i class="fas fa-users"></i></div>
+            <p>Khách hàng</p>
+            <h3>@ViewBag.TotalUsers</h3>
+            <div class="trend"><i class="fas fa-user-plus me-1"></i> Đã đăng ký</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card amber">
+            <div class="stat-card-icon"><i class="fas fa-suitcase"></i></div>
+            <p>Tổng đặt tour</p>
+            <h3>@ViewBag.TotalBookings</h3>
+            <div class="trend"><i class="fas fa-calendar me-1"></i> Tất cả thời gian</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card green">
+            <div class="stat-card-icon"><i class="fas fa-dollar-sign"></i></div>
+            <p>Doanh thu</p>
+            <h3 style="font-size:22px;">@(((decimal)ViewBag.TotalRevenue).ToString("N0"))đ</h3>
+            <div class="trend"><i class="fas fa-chart-line me-1"></i> Tổng cộng</div>
+        </div>
+    </div>
+</div>
+
+<!-- Stat Cards row 2 -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card orange">
+            <div class="stat-card-icon"><i class="fas fa-clock"></i></div>
+            <p>Chờ xác nhận</p>
+            <h3>@ViewBag.PendingBookings</h3>
+            <div class="trend"><i class="fas fa-exclamation-circle me-1"></i> Cần xử lý</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card pink">
+            <div class="stat-card-icon"><i class="fas fa-envelope"></i></div>
+            <p>Tin nhắn mới</p>
+            <h3>@ViewBag.TotalContacts</h3>
+            <div class="trend"><i class="fas fa-inbox me-1"></i> Liên hệ khách</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card purple">
+            <div class="stat-card-icon"><i class="fas fa-star"></i></div>
+            <p>Đánh giá mới</p>
+            <h3>@ViewBag.TotalReviews</h3>
+            <div class="trend"><i class="fas fa-check me-1"></i> Chờ duyệt</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card sky">
+            <div class="stat-card-icon"><i class="fas fa-gift"></i></div>
+            <p>Coupon đang bật</p>
+            <h3>@ViewBag.TotalPromotions</h3>
+            <div class="trend"><i class="fas fa-percentage me-1"></i> Đang áp dụng</div>
+        </div>
+    </div>
+</div>
+
+<!-- Tables -->
+<div class="row g-3">
+    <div class="col-xl-7">
+        <div class="data-card">
+            <div class="data-card-header">
+                <h5>
+                    <span class="card-icon"><i class="fas fa-history"></i></span>
+                    Booking gần đây
+                </h5>
+                <a href="/Admin/Bookings" class="btn-admin btn-sm">
+                    <i class="fas fa-arrow-right"></i> Xem tất cả
+                </a>
+            </div>
+            <div class="table-wrap"><table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Khách hàng</th>
+                        <th>Tour</th>
+                        <th>Tiền</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (recentBookings != null && recentBookings.Any())
+                    {
+                        foreach (var b in recentBookings)
+                        {
+                            <tr>
+                                <td><strong style="color:#6366f1;">#@b.BookingCode</strong></td>
+                                <td>@b.ContactName</td>
+                                <td style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">@b.Tour?.Name</td>
+                                <td><strong>@b.FinalAmount.ToString("N0")đ</strong></td>
+                                <td><span class="badge-status badge-@b.BookingStatus">@b.BookingStatus</span></td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="5" class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x mb-2 d-block opacity-25"></i>Chưa có booking nào</td></tr>
+                    }
+                </tbody>
+            </table></div>
+        </div>
+    </div>
+
+    <div class="col-xl-5">
+        <div class="data-card">
+            <div class="data-card-header">
+                <h5>
+                    <span class="card-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);"><i class="fas fa-fire"></i></span>
+                    Top Tour bán chạy
+                </h5>
+                <a href="/Admin/Tours" class="btn-admin btn-sm">
+                    <i class="fas fa-arrow-right"></i> Xem tour
+                </a>
+            </div>
+            <div class="table-wrap"><table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Tên Tour</th>
+                        <th>Lượt đặt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (topTours != null && topTours.Any())
+                    {
+                        foreach (var t in topTours)
+                        {
+                            string rankClass = rank == 1 ? "rank-1" : rank == 2 ? "rank-2" : rank == 3 ? "rank-3" : "rank-n";
+                            <tr>
+                                <td><span class="rank-badge @rankClass">@rank</span></td>
+                                <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">@t.Name</td>
+                                <td>
+                                    <span style="background:#ede9fe;color:#5b21b6;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;">@t.BookingCount</span>
+                                </td>
+                            </tr>
+                            rank++;
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="3" class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x mb-2 d-block opacity-25"></i>Chưa có tour</td></tr>
+                    }
+                </tbody>
+            </table></div>
+        </div>
+
+        <!-- Quick actions -->
+        <div class="data-card">
+            <div class="data-card-header">
+                <h5><span class="card-icon" style="background:linear-gradient(135deg,#10b981,#34d399);"><i class="fas fa-bolt"></i></span> Thao tác nhanh</h5>
+            </div>
+            <div class="row g-2">
+                <div class="col-6">
+                    <a href="/Admin/CreateTour" class="btn-admin w-100 justify-content-center" style="background:linear-gradient(135deg,#6366f1,#818cf8);">
+                        <i class="fas fa-plus"></i> Thêm Tour
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="/Admin/Bookings" class="btn-admin w-100 justify-content-center" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);">
+                        <i class="fas fa-suitcase"></i> Booking
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="/Admin/Promotions" class="btn-admin w-100 justify-content-center" style="background:linear-gradient(135deg,#ec4899,#f472b6);">
+                        <i class="fas fa-gift"></i> Khuyến mãi
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="/Admin/Statistics" class="btn-admin w-100 justify-content-center" style="background:linear-gradient(135deg,#10b981,#34d399);">
+                        <i class="fas fa-chart-bar"></i> Thống kê
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

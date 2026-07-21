@@ -1,0 +1,158 @@
+@model TravelWeb.Models.Hotel
+@{
+    ViewData["Title"] = "Sửa Khách sạn";
+    Layout = "_AdminLayout";
+    var destinations = ViewBag.Destinations as List<TravelWeb.Models.Destination>;
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="data-card">
+            <div class="data-card-header">
+                <h5>
+                    <span class="card-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);"><i class="fas fa-edit"></i></span>
+                    Sửa: <span style="color:#6366f1;">@Model.Name</span>
+                </h5>
+            </div>
+            <form asp-action="EditHotel" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input asp-for="HotelId" type="hidden" />
+                <input asp-for="CreatedAt" type="hidden" />
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label">Tên khách sạn <span style="color:#ef4444">*</span></label>
+                        <input asp-for="Name" class="form-control" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Hạng sao</label>
+                        <select asp-for="StarRating" class="form-select">
+                            <option value="5">⭐⭐⭐⭐⭐ 5 sao</option>
+                            <option value="4">⭐⭐⭐⭐ 4 sao</option>
+                            <option value="3">⭐⭐⭐ 3 sao</option>
+                            <option value="2">⭐⭐ 2 sao</option>
+                            <option value="1">⭐ 1 sao</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Điểm đến <span style="color:#ef4444">*</span></label>
+                        <select asp-for="DestinationId" class="form-select" required>
+                            <option value="">-- Chọn điểm đến --</option>
+                            @foreach (var d in destinations ?? new())
+                            {
+                                <option value="@d.DestinationId">@d.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Slug</label>
+                        <input asp-for="Slug" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Địa chỉ</label>
+                        <input asp-for="Address" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Điện thoại</label>
+                        <input asp-for="Phone" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input asp-for="Email" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Tiện ích</label>
+                        <input asp-for="Amenities" class="form-control" />
+                        <small class="text-muted">Cách nhau bởi dấu phẩy: Wifi, Hồ bơi, Spa...</small>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Mô tả</label>
+                        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                    </div>
+
+                    <!-- Ảnh hiện tại + upload mới -->
+                    <div class="col-12">
+                        <label class="form-label">Ảnh đại diện</label>
+                        @if (!string.IsNullOrEmpty(Model.ThumbnailUrl))
+                        {
+                            <div style="margin-bottom:10px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;display:flex;align-items:center;gap:14px;">
+                                <img src="@Model.ThumbnailUrl" style="width:80px;height:60px;object-fit:cover;border-radius:8px;" />
+                                <div>
+                                    <div style="font-size:13px;font-weight:600;color:#475569;">Ảnh hiện tại</div>
+                                    <div style="font-size:12px;color:#94a3b8;">Upload ảnh mới để thay thế</div>
+                                </div>
+                            </div>
+                            <input asp-for="ThumbnailUrl" type="hidden" />
+                        }
+                        <input type="file" name="imageFile" accept="image/*" class="form-control"
+                               onchange="previewImg(this,'imgPrev')" />
+                        <img id="imgPrev" style="display:none;margin-top:10px;height:180px;width:100%;object-fit:cover;border-radius:10px;" />
+                    </div>
+
+                    <div class="col-12 d-flex gap-2 pt-2">
+                        <a href="/Admin/Hotels" class="btn btn-secondary"><i class="fas fa-arrow-left me-1"></i>Hủy</a>
+                        <button type="submit" class="btn-admin" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);box-shadow:0 2px 8px rgba(245,158,11,.35);">
+                            <i class="fas fa-save me-1"></i>Cập nhật
+                        </button>
+                        <a href="/Admin/HotelRooms/@Model.HotelId" class="btn-admin" style="background:linear-gradient(135deg,#06b6d4,#22d3ee);box-shadow:0 2px 8px rgba(6,182,212,.3);">
+                            <i class="fas fa-door-open me-1"></i>Quản lý phòng
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="data-card" style="position:sticky;top:76px;">
+            <h6 style="font-size:13px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px;">
+                <i class="fas fa-cog me-2"></i>Cài đặt
+            </h6>
+            <form asp-action="EditHotel" method="post" enctype="multipart/form-data" style="display:none" id="settingsForm"></form>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label">Trạng thái</label>
+                    <select asp-for="Status" class="form-select" form="main-form">
+                        <option value="active">✅ Đang hoạt động</option>
+                        <option value="inactive">⏸ Tạm dừng</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <div style="background:#f8fafc;border-radius:10px;padding:14px 16px;border:1.5px solid #e2e8f0;">
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;font-size:13.5px;">
+                            <input asp-for="IsFeatured" type="checkbox" style="accent-color:#6366f1;width:16px;height:16px;" />
+                            Hiển thị nổi bật
+                        </label>
+                        <small class="text-muted d-block mt-1">Hiện ở trang chủ và đầu danh sách</small>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div style="background:#f0f4ff;border-radius:10px;padding:14px 16px;border:1px solid #c7d7fe;">
+                        <div style="font-size:13px;font-weight:600;color:#1e40af;margin-bottom:8px;">
+                            <i class="fas fa-info-circle me-1"></i>Thông tin
+                        </div>
+                        <div style="font-size:12.5px;color:#475569;">ID: <strong>#@Model.HotelId</strong></div>
+                        <div style="font-size:12.5px;color:#475569;">Tạo: <strong>@Model.CreatedAt.ToString("dd/MM/yyyy")</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function previewImg(input, id) {
+    const el = document.getElementById(id);
+    if (input.files && input.files[0]) {
+        const r = new FileReader();
+        r.onload = e => { el.src = e.target.result; el.style.display = 'block'; };
+        r.readAsDataURL(input.files[0]);
+    }
+}
+// Sync settings inputs vào form chính
+document.querySelectorAll('[form="main-form"], input[asp-for="Status"], input[asp-for="IsFeatured"]').forEach(el => {
+    el.removeAttribute('form');
+});
+</script>
+}

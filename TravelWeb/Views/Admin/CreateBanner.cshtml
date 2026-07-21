@@ -1,0 +1,52 @@
+@model TravelWeb.Models.Banner
+@{
+    ViewData["Title"] = "Thêm Banner";
+    Layout = "_AdminLayout";
+}
+
+<div class="data-card">
+    <h5><i class="fas fa-plus-circle me-2"></i>Thêm banner trang chủ</h5>
+    <form asp-action="CreateBanner" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div class="row g-3">
+            <div class="col-md-12">
+                <label class="form-label">Tiêu đề *</label>
+                <input asp-for="Title" class="form-control" required />
+            </div>
+            <div class="col-md-12">
+                <label class="form-label">Mô tả phụ</label>
+                <input asp-for="Subtitle" class="form-control" />
+            </div>
+            <div class="col-md-12">
+                <label class="form-label">Upload ảnh banner</label>
+                <input type="file" name="imageFile" class="form-control" accept="image/*" />
+            </div>
+            <div class="col-md-12">
+                <label class="form-label">Hoặc URL ảnh</label>
+                <input asp-for="ImageUrl" class="form-control" placeholder="https://..." />
+            </div>
+            <div class="col-md-5">
+                <label class="form-label">Link nút</label>
+                <input asp-for="LinkUrl" class="form-control" placeholder="/Tour" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Text nút</label>
+                <input asp-for="ButtonText" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Thứ tự</label>
+                <input asp-for="DisplayOrder" type="number" class="form-control" />
+            </div>
+            <div class="col-md-12">
+                <div class="form-check">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label">Hiển thị banner</label>
+                </div>
+            </div>
+            <div class="col-12">
+                <a href="/Admin/Banners" class="btn btn-secondary">Hủy</a>
+                <button type="submit" class="btn-admin"><i class="fas fa-save me-1"></i> Lưu</button>
+            </div>
+        </div>
+    </form>
+</div>

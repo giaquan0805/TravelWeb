@@ -1,0 +1,193 @@
+@model List<TravelWeb.Models.Hotel>
+@{
+    ViewData["Title"] = "Khách sạn";
+    var destinations = ViewBag.Destinations as List<TravelWeb.Models.Destination>;
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1>🏨 Khách sạn & Nghỉ dưỡng</h1>
+        <p>Hàng trăm khách sạn chất lượng tại các điểm đến hàng đầu Việt Nam</p>
+    </div>
+</div>
+
+<section class="section" style="padding-top:36px; padding-bottom:56px;">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- Sidebar lọc -->
+            <div class="col-lg-3">
+                <div class="blog-filter-card" style="position:sticky; top:80px;">
+                    <h6 class="filter-title"><i class="fas fa-filter me-2"></i>Tìm khách sạn</h6>
+                    <form method="get">
+                        <div class="mb-3">
+                            <label class="form-label">Từ khóa</label>
+                            <input type="text" name="search" class="form-control"
+                                   value="@ViewBag.Search" placeholder="Tên khách sạn, địa chỉ..." />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Điểm đến</label>
+                            <select name="destinationId" class="form-select">
+                                <option value="">Tất cả</option>
+                                @foreach (var d in destinations ?? new())
+                                {
+                                    <option value="@d.DestinationId"
+                                            selected="@(ViewBag.DestinationId as int? == d.DestinationId)">
+                                        @d.Name
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Hạng sao</label>
+                            <select name="stars" class="form-select">
+                                <option value="">Tất cả</option>
+                                <option value="5" selected="@(ViewBag.Stars as int? == 5)">⭐⭐⭐⭐⭐ 5 sao</option>
+                                <option value="4" selected="@(ViewBag.Stars as int? == 4)">⭐⭐⭐⭐ 4 sao</option>
+                                <option value="3" selected="@(ViewBag.Stars as int? == 3)">⭐⭐⭐ 3 sao</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-brand w-100" style="justify-content:center; padding:11px;">
+                            <i class="fas fa-search me-2"></i>Tìm kiếm
+                        </button>
+                        <a asp-action="Index" class="btn-outline-warm w-100 mt-2 d-flex justify-content-center" style="padding:10px;">
+                            <i class="fas fa-redo me-2"></i>Đặt lại
+                        </a>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Danh sách khách sạn -->
+            <div class="col-lg-9">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <p style="margin:0; color:var(--text-muted); font-size:14.5px;">
+                        Tìm thấy <strong style="color:var(--dark);">@Model.Count</strong> khách sạn
+                    </p>
+                </div>
+
+                @if (Model.Any())
+                {
+                    <div class="row g-4">
+                        @foreach (var h in Model)
+                        {
+                            <div class="col-md-6 col-xl-4">
+                                <div class="hotel-card">
+                                    <a asp-action="Details" asp-route-id="@h.HotelId" class="hotel-img-link">
+                                        @if (!string.IsNullOrEmpty(h.ThumbnailUrl))
+                                        {
+                                            <img src="@h.ThumbnailUrl" alt="@h.Name" class="hotel-thumb" />
+                                        }
+                                        else
+                                        {
+                                            <div class="hotel-thumb-placeholder">🏨</div>
+                                        }
+                                        <div class="hotel-stars-badge">
+                                            @for (int i = 0; i < h.StarRating; i++) { <i class="fas fa-star"></i> }
+                                        </div>
+                                    </a>
+                                    <div class="hotel-card-body">
+                                        <h5 class="hotel-name">
+                                            <a asp-action="Details" asp-route-id="@h.HotelId">@h.Name</a>
+                                        </h5>
+                                        <div class="hotel-location">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            @h.Destination?.Name
+                                            @if (!string.IsNullOrEmpty(h.Address))
+                                            {
+                                                <span class="text-muted"> · @(h.Address.Length > 35 ? h.Address.Substring(0, 35) + "…" : h.Address)</span>
+                                            }
+                                        </div>
+                                        @if (!string.IsNullOrEmpty(h.Amenities))
+                                        {
+                                            <div class="hotel-amenities">
+                                                @foreach (var a in h.Amenities.Split(',').Take(4))
+                                                {
+                                                    <span class="amenity-tag">@a.Trim()</span>
+                                                }
+                                            </div>
+                                        }
+                                        <div class="hotel-price-row">
+                                            <div>
+                                                <div style="font-size:11.5px; color:var(--text-muted);">Giá từ</div>
+                                                <div class="hotel-price">
+                                                    @((h.Rooms?.Any() == true ? h.Rooms.Min(r => r.PricePerNight) : 0).ToString("N0"))đ
+                                                    <span style="font-size:12px; font-weight:400; color:var(--text-muted);">/đêm</span>
+                                                </div>
+                                            </div>
+                                            <a asp-action="Details" asp-route-id="@h.HotelId" class="btn-warm">
+                                                Xem phòng
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (ViewBag.TotalPages > 1)
+                    {
+                        <nav class="mt-5">
+                            <ul class="pagination justify-content-center gap-1">
+                                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link-custom @(i == ViewBag.CurrentPage ? "active" : "")"
+                                           href="?page=@i&search=@ViewBag.Search&destinationId=@ViewBag.DestinationId&stars=@ViewBag.Stars">@i</a>
+                                    </li>
+                                }
+                            </ul>
+                        </nav>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <div style="font-size:64px; margin-bottom:16px;">🏨</div>
+                        <h4 style="font-weight:700;">Không tìm thấy khách sạn phù hợp</h4>
+                        <p style="color:var(--text-muted);">Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm</p>
+                        <a asp-action="Index" class="btn-brand mt-3">Xem tất cả khách sạn</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.hotel-card {
+    background: var(--white);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    transition: transform .28s, box-shadow .28s;
+    height: 100%;
+    display: flex; flex-direction: column;
+}
+.hotel-card:hover { transform: translateY(-5px); box-shadow: 0 14px 36px rgba(0,0,0,.11); border-color: transparent; }
+
+.hotel-img-link { position: relative; display: block; overflow: hidden; height: 200px; flex-shrink: 0; }
+.hotel-thumb { width: 100%; height: 100%; object-fit: cover; transition: transform .38s; display: block; }
+.hotel-card:hover .hotel-thumb { transform: scale(1.06); }
+.hotel-thumb-placeholder { width:100%; height:100%; background: linear-gradient(135deg,#e8f4f8,#d4eaf5); display:flex; align-items:center; justify-content:center; font-size:56px; }
+
+.hotel-stars-badge {
+    position: absolute; bottom: 12px; left: 12px;
+    background: rgba(26,26,46,.7); backdrop-filter: blur(6px);
+    color: #fbbf24; padding: 4px 10px; border-radius: 20px; font-size: 11px;
+}
+
+.hotel-card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+.hotel-name { font-size: 15.5px; font-weight: 700; margin-bottom: 6px; line-height: 1.4; }
+.hotel-name a { color: var(--dark); text-decoration: none; transition: color .2s; }
+.hotel-name a:hover { color: var(--brand); }
+
+.hotel-location { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; display: flex; align-items: flex-start; gap: 5px; }
+.hotel-location i { color: var(--brand); margin-top: 2px; flex-shrink: 0; }
+
+.hotel-amenities { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
+.amenity-tag { background: #f1f5f9; color: #475569; font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 500; }
+
+.hotel-price-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); }
+.hotel-price { font-size: 20px; font-weight: 800; color: var(--brand); }
+</style>

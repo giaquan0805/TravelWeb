@@ -1,0 +1,251 @@
+@model TravelWeb.Models.AboutContent
+@{
+    ViewData["Title"] = "Quản lý Giới thiệu";
+    Layout = "_AdminLayout";
+}
+
+<form asp-action="EditAbout" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input asp-for="Id" type="hidden" />
+
+    <div class="row g-4">
+
+        <!-- CỘT TRÁI: các tab nội dung -->
+        <div class="col-lg-8">
+
+            <!-- Hero -->
+            <div class="data-card">
+                <div class="data-card-header">
+                    <h5><span class="card-icon" style="background:linear-gradient(135deg,#0f172a,#1e3a6e);"><i class="fas fa-image"></i></span> Hero Banner</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Tiêu đề lớn</label>
+                        <input asp-for="HeroTitle" class="form-control" placeholder="Về chúng tôi" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Mô tả dưới tiêu đề</label>
+                        <input asp-for="HeroSubtitle" class="form-control" placeholder="Người bạn đồng hành tin cậy..." />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Ảnh nền Hero</label>
+                        <input type="file" name="heroImageFile" accept="image/*" class="form-control"
+                               onchange="previewImg(this,'heroPreview')" />
+                        @if (!string.IsNullOrEmpty(Model?.HeroImageUrl))
+                        {
+                            <img id="heroPreview" src="@Model.HeroImageUrl"
+                                 style="margin-top:10px;height:120px;object-fit:cover;border-radius:10px;width:100%;" />
+                        }
+                        else
+                        {
+                            <img id="heroPreview" style="display:none;margin-top:10px;height:120px;object-fit:cover;border-radius:10px;width:100%;" />
+                        }
+                        <input asp-for="HeroImageUrl" type="hidden" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Câu chuyện -->
+            <div class="data-card">
+                <div class="data-card-header">
+                    <h5><span class="card-icon"><i class="fas fa-book-open"></i></span> Câu chuyện công ty</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Tiêu đề</label>
+                        <input asp-for="StoryTitle" class="form-control" placeholder="Câu chuyện của chúng tôi" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Nội dung</label>
+                        <textarea asp-for="StoryContent" class="form-control" rows="5"
+                                  placeholder="Giới thiệu về lịch sử hình thành, phát triển..."></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Ảnh minh hoạ</label>
+                        <input type="file" name="storyImageFile" accept="image/*" class="form-control"
+                               onchange="previewImg(this,'storyPreview')" />
+                        @if (!string.IsNullOrEmpty(Model?.StoryImageUrl))
+                        {
+                            <img id="storyPreview" src="@Model.StoryImageUrl"
+                                 style="margin-top:10px;height:160px;object-fit:cover;border-radius:10px;width:100%;" />
+                        }
+                        else
+                        {
+                            <img id="storyPreview" style="display:none;margin-top:10px;height:160px;object-fit:cover;border-radius:10px;width:100%;" />
+                        }
+                        <input asp-for="StoryImageUrl" type="hidden" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sứ mệnh / Tầm nhìn / Giá trị -->
+            <div class="data-card">
+                <div class="data-card-header">
+                    <h5><span class="card-icon" style="background:linear-gradient(135deg,#6366f1,#818cf8);"><i class="fas fa-bullseye"></i></span> Sứ mệnh – Tầm nhìn – Giá trị</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Tiêu đề Sứ mệnh</label>
+                        <input asp-for="MissionTitle" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Nội dung Sứ mệnh</label>
+                        <textarea asp-for="MissionContent" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Tiêu đề Tầm nhìn</label>
+                        <input asp-for="VisionTitle" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Nội dung Tầm nhìn</label>
+                        <textarea asp-for="VisionContent" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Tiêu đề Giá trị cốt lõi</label>
+                        <input asp-for="ValuesTitle" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Nội dung Giá trị cốt lõi</label>
+                        <textarea asp-for="ValuesContent" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Đội ngũ -->
+            <div class="data-card">
+                <div class="data-card-header">
+                    <h5><span class="card-icon" style="background:linear-gradient(135deg,#10b981,#34d399);"><i class="fas fa-users"></i></span> Đội ngũ</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Tiêu đề</label>
+                        <input asp-for="TeamTitle" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Mô tả đội ngũ</label>
+                        <textarea asp-for="TeamContent" class="form-control" rows="4"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Ảnh đội ngũ</label>
+                        <input type="file" name="teamImageFile" accept="image/*" class="form-control"
+                               onchange="previewImg(this,'teamPreview')" />
+                        @if (!string.IsNullOrEmpty(Model?.TeamImageUrl))
+                        {
+                            <img id="teamPreview" src="@Model.TeamImageUrl"
+                                 style="margin-top:10px;height:200px;object-fit:cover;border-radius:10px;width:100%;" />
+                        }
+                        else
+                        {
+                            <img id="teamPreview" style="display:none;margin-top:10px;height:200px;object-fit:cover;border-radius:10px;width:100%;" />
+                        }
+                        <input asp-for="TeamImageUrl" type="hidden" />
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CỘT PHẢI: stats + thông tin liên hệ -->
+        <div class="col-lg-4">
+
+            <!-- Nút lưu sticky -->
+            <div class="data-card" style="position:sticky;top:76px;">
+                <button type="submit" class="btn-admin w-100" style="padding:12px;">
+                    <i class="fas fa-save me-2"></i> Lưu thay đổi
+                </button>
+                <a href="/about" target="_blank" class="btn btn-outline-secondary w-100 mt-2">
+                    <i class="fas fa-eye me-1"></i> Xem trang
+                </a>
+                @if (Model?.UpdatedAt != default)
+                {
+                    <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:12px;margin-bottom:0;">
+                        Cập nhật lần cuối: @Model.UpdatedAt.ToString("dd/MM/yyyy HH:mm")
+                    </p>
+                }
+            </div>
+
+            <!-- Thống kê nổi bật -->
+            <div class="data-card" style="margin-top:16px;">
+                <div class="data-card-header">
+                    <h5><span class="card-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);"><i class="fas fa-chart-bar"></i></span> Số liệu nổi bật</h5>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label class="form-label" style="font-size:11px;">Số 1</label>
+                        <input asp-for="Stat1Value" class="form-control" placeholder="10+" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" style="font-size:11px;">Nhãn 1</label>
+                        <input asp-for="Stat1Label" class="form-control" placeholder="Năm kinh nghiệm" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" style="font-size:11px;">Số 2</label>
+                        <input asp-for="Stat2Value" class="form-control" placeholder="100K+" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" style="font-size:11px;">Nhãn 2</label>
+                        <input asp-for="Stat2Label" class="form-control" placeholder="Khách hàng" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" style="font-size:11px;">Số 3</label>
+                        <input asp-for="Stat3Value" class="form-control" placeholder="500+" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" style="font-size:11px;">Nhãn 3</label>
+                        <input asp-for="Stat3Label" class="form-control" placeholder="Tour đa dạng" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" style="font-size:11px;">Số 4</label>
+                        <input asp-for="Stat4Value" class="form-control" placeholder="50+" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" style="font-size:11px;">Nhãn 4</label>
+                        <input asp-for="Stat4Label" class="form-control" placeholder="Điểm đến" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thông tin liên hệ -->
+            <div class="data-card" style="margin-top:16px;">
+                <div class="data-card-header">
+                    <h5><span class="card-icon" style="background:linear-gradient(135deg,#ec4899,#f472b6);"><i class="fas fa-address-card"></i></span> Thông tin liên hệ</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Địa chỉ</label>
+                        <input asp-for="Address" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Hotline</label>
+                        <input asp-for="Phone" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Email</label>
+                        <input asp-for="Email" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Giờ làm việc</label>
+                        <input asp-for="WorkingHours" class="form-control" />
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+function previewImg(input, previewId) {
+    const preview = document.getElementById(previewId);
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+}

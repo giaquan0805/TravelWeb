@@ -1,0 +1,267 @@
+@model TravelWeb.Models.Hotel
+@{
+    ViewData["Title"] = Model.Name;
+    var relatedHotels = ViewBag.RelatedHotels as List<TravelWeb.Models.Hotel>;
+    DateTime checkIn  = ViewBag.CheckIn;
+    DateTime checkOut = ViewBag.CheckOut;
+    int guests = ViewBag.Guests;
+    int nights = ViewBag.Nights;
+}
+
+<section class="section" style="padding-top:32px; padding-bottom:56px;">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Hotel" asp-action="Index">Khách sạn</a></li>
+                <li class="breadcrumb-item active">@Model.Name</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <!-- Nội dung chính -->
+            <div class="col-lg-8">
+                <!-- Ảnh + tên -->
+                <div class="hotel-detail-card mb-4">
+                    @if (!string.IsNullOrEmpty(Model.ThumbnailUrl))
+                    {
+                        <img src="@Model.ThumbnailUrl" alt="@Model.Name" class="hotel-detail-img" />
+                    }
+                    else
+                    {
+                        <div class="hotel-detail-img-placeholder">🏨</div>
+                    }
+                    <div class="hotel-detail-body">
+                        <div class="hotel-star-row mb-1">
+                            @for (int i = 0; i < Model.StarRating; i++)
+                            { <i class="fas fa-star" style="color:#fbbf24;"></i> }
+                            @if (Model.RatingAvg > 0)
+                            {
+                                <span class="rating-chip">@Model.RatingAvg.ToString("0.0") / 5</span>
+                            }
+                        </div>
+                        <h2 style="font-size:26px; font-weight:800; margin-bottom:8px;">@Model.Name</h2>
+                        <div class="d-flex flex-wrap gap-3 mb-3" style="font-size:14px; color:var(--text-muted);">
+                            @if (!string.IsNullOrEmpty(Model.Address))
+                            {
+                                <span><i class="fas fa-map-marker-alt me-1" style="color:var(--brand);"></i>@Model.Address</span>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.Phone))
+                            {
+                                <a href="tel:@Model.Phone" style="color:var(--text-muted); text-decoration:none;">
+                                    <i class="fas fa-phone-alt me-1" style="color:var(--brand);"></i>@Model.Phone
+                                </a>
+                            }
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.Description))
+                        {
+                            <p style="font-size:15px; line-height:1.8; color:var(--text-muted);">@Model.Description</p>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.Amenities))
+                        {
+                            <div class="mt-3">
+                                <strong style="font-size:13.5px;">Tiện ích:</strong>
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    @foreach (var a in Model.Amenities.Split(','))
+                                    {
+                                        <span class="amenity-pill"><i class="fas fa-check me-1"></i>@a.Trim()</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Bộ lọc ngày tìm phòng -->
+                <div class="hotel-search-bar mb-4">
+                    <form method="get" class="d-flex flex-wrap gap-3 align-items-end">
+                        <div>
+                            <label class="form-label">Check-in</label>
+                            <input type="date" name="checkIn" class="form-control"
+                                   value="@checkIn.ToString("yyyy-MM-dd")"
+                                   min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div>
+                            <label class="form-label">Check-out</label>
+                            <input type="date" name="checkOut" class="form-control"
+                                   value="@checkOut.ToString("yyyy-MM-dd")"
+                                   min="@DateTime.Today.AddDays(2).ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div style="width:90px;">
+                            <label class="form-label">Khách</label>
+                            <input type="number" name="guests" class="form-control" value="@guests" min="1" max="10" />
+                        </div>
+                        <button type="submit" class="btn-brand" style="padding:10px 20px; align-self:flex-end;">
+                            <i class="fas fa-search me-2"></i>Cập nhật
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Danh sách phòng -->
+                <h4 style="font-size:18px; font-weight:800; margin-bottom:18px;">🛏 Chọn loại phòng</h4>
+
+                @if (Model.Rooms?.Any() == true)
+                {
+                    foreach (var room in Model.Rooms)
+                    {
+                        <div class="room-card mb-3">
+                            <div class="row g-0">
+                                <div class="col-md-3">
+                                    @if (!string.IsNullOrEmpty(room.ThumbnailUrl))
+                                    {
+                                        <img src="@room.ThumbnailUrl" alt="@room.RoomName"
+                                             style="width:100%; height:100%; min-height:160px; object-fit:cover; border-radius:12px 0 0 12px;" />
+                                    }
+                                    else
+                                    {
+                                        <div style="width:100%; min-height:160px; background:linear-gradient(135deg,#e8f4f8,#d4eaf5); display:flex; align-items:center; justify-content:center; font-size:40px; border-radius:12px 0 0 12px;">🛏</div>
+                                    }
+                                </div>
+                                <div class="col-md-9">
+                                    <div class="room-card-body">
+                                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                            <div>
+                                                <span class="room-type-badge">@room.RoomType</span>
+                                                <h5 class="room-name mt-1">@(room.RoomName ?? room.RoomType)</h5>
+                                                <div class="room-meta">
+                                                    <span><i class="fas fa-user-friends me-1"></i>Tối đa @room.MaxOccupancy người</span>
+                                                    <span><i class="fas fa-door-open me-1"></i>@room.Quantity phòng còn lại</span>
+                                                </div>
+                                            </div>
+                                            <div class="text-end">
+                                                <div style="font-size:11px; color:var(--text-muted);">@nights đêm × @room.PricePerNight.ToString("N0")đ</div>
+                                                <div class="room-price">@((room.PricePerNight * nights).ToString("N0"))đ</div>
+                                                <div style="font-size:11.5px; color:var(--text-muted);">@room.PricePerNight.ToString("N0")đ/đêm</div>
+                                            </div>
+                                        </div>
+
+                                        @if (!string.IsNullOrEmpty(room.Amenities))
+                                        {
+                                            <div class="room-amenities">
+                                                @foreach (var a in room.Amenities.Split(',').Take(5))
+                                                {
+                                                    <span class="amenity-tag">@a.Trim()</span>
+                                                }
+                                            </div>
+                                        }
+
+                                        <div class="mt-3">
+                                            @if (User.Identity?.IsAuthenticated == true)
+                                            {
+                                                <a asp-action="Book" asp-route-roomId="@room.RoomId"
+                                                   asp-route-checkIn="@checkIn.ToString("yyyy-MM-dd")"
+                                                   asp-route-checkOut="@checkOut.ToString("yyyy-MM-dd")"
+                                                   asp-route-guests="@guests"
+                                                   class="btn-book-now" style="display:inline-flex; width:auto; padding:10px 22px;">
+                                                    <span class="btn-book-icon" style="width:32px; height:32px; font-size:14px;"><i class="fas fa-bed"></i></span>
+                                                    <span class="btn-book-text">
+                                                        <span class="btn-book-main" style="font-size:13px;">Đặt phòng ngay</span>
+                                                    </span>
+                                                    <i class="fas fa-arrow-right btn-book-arrow"></i>
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <a asp-controller="Account" asp-action="Login" class="btn-brand">
+                                                    <i class="fas fa-sign-in-alt me-2"></i>Đăng nhập để đặt
+                                                </a>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-bed fa-2x mb-3 d-block opacity-25"></i>
+                        Chưa có thông tin phòng. Vui lòng liên hệ trực tiếp.
+                    </div>
+                }
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Tóm tắt đặt phòng -->
+                <div class="price-box mb-4">
+                    <p class="mb-1" style="font-size:13px; opacity:.7;">Giá phòng từ</p>
+                    <div class="price">
+                        @((Model.Rooms?.Any() == true ? Model.Rooms.Min(r => r.PricePerNight) : 0).ToString("N0"))đ
+                        <span style="font-size:14px; font-weight:400; opacity:.7;">/đêm</span>
+                    </div>
+                    <hr style="border-color:rgba(255,255,255,.2);" />
+                    <div style="font-size:13.5px; opacity:.85;">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span><i class="fas fa-calendar-check me-2"></i>Check-in</span>
+                            <strong>@checkIn.ToString("dd/MM/yyyy")</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span><i class="fas fa-calendar-times me-2"></i>Check-out</span>
+                            <strong>@checkOut.ToString("dd/MM/yyyy")</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span><i class="fas fa-moon me-2"></i>Số đêm</span>
+                            <strong>@nights đêm</strong>
+                        </div>
+                    </div>
+                    <a href="tel:@Model.Phone" class="btn-hotline" style="margin-top:0;">
+                        <i class="fas fa-phone-alt"></i>
+                        <span>Hotline: <strong>1900 1234</strong></span>
+                    </a>
+                </div>
+
+                <!-- Khách sạn liên quan -->
+                @if (relatedHotels?.Any() == true)
+                {
+                    <div class="blog-filter-card">
+                        <h6 class="filter-title"><i class="fas fa-hotel me-2"></i>Khách sạn khác tại @Model.Destination?.Name</h6>
+                        @foreach (var rh in relatedHotels)
+                        {
+                            <a asp-action="Details" asp-route-id="@rh.HotelId"
+                               style="display:flex; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); text-decoration:none; color:inherit;">
+                                <div style="width:60px; height:50px; border-radius:8px; overflow:hidden; flex-shrink:0; background:#f1f5f9; display:flex; align-items:center; justify-content:center; font-size:22px;">
+                                    @if (!string.IsNullOrEmpty(rh.ThumbnailUrl))
+                                    {
+                                        <img src="@rh.ThumbnailUrl" style="width:100%; height:100%; object-fit:cover;" />
+                                    }
+                                    else { <span>🏨</span> }
+                                </div>
+                                <div style="flex:1; min-width:0;">
+                                    <div style="font-size:13px; font-weight:700; color:var(--dark);">@rh.Name</div>
+                                    <div style="font-size:12px; color:var(--brand);">
+                                        @for (int i = 0; i < rh.StarRating; i++) { <i class="fas fa-star" style="font-size:10px;"></i> }
+                                    </div>
+                                </div>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.hotel-detail-card { background:var(--white); border-radius:16px; overflow:hidden; border:1px solid var(--border); box-shadow:var(--shadow-sm); }
+.hotel-detail-img { width:100%; height:380px; object-fit:cover; display:block; }
+.hotel-detail-img-placeholder { width:100%; height:280px; background:linear-gradient(135deg,#e8f4f8,#c8dfe8); display:flex; align-items:center; justify-content:center; font-size:80px; }
+.hotel-detail-body { padding:24px 28px; }
+.hotel-star-row { display:flex; align-items:center; gap:8px; }
+.rating-chip { background:#fef3c7; color:#92400e; font-size:12px; font-weight:700; padding:3px 10px; border-radius:20px; }
+.amenity-pill { background:rgba(232,66,28,.07); color:var(--brand); font-size:12.5px; padding:4px 12px; border-radius:20px; font-weight:600; }
+
+.hotel-search-bar { background:var(--white); border-radius:14px; padding:20px 22px; border:1px solid var(--border); }
+
+.room-card { background:var(--white); border-radius:14px; overflow:hidden; border:1px solid var(--border); box-shadow:var(--shadow-sm); transition:box-shadow .2s; }
+.room-card:hover { box-shadow:var(--shadow-md); }
+.room-card-body { padding:18px 20px; }
+.room-type-badge { background:rgba(232,66,28,.1); color:var(--brand); font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:20px; }
+.room-name { font-size:15.5px; font-weight:700; color:var(--dark); margin:0; }
+.room-meta { font-size:12.5px; color:var(--text-muted); display:flex; gap:16px; margin-top:6px; }
+.room-price { font-size:22px; font-weight:800; color:var(--brand); margin:4px 0 2px; }
+.room-amenities { display:flex; flex-wrap:wrap; gap:5px; margin-top:12px; }
+</style>

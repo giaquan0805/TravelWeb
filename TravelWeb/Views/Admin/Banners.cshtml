@@ -1,0 +1,54 @@
+@model List<TravelWeb.Models.Banner>
+@{
+    ViewData["Title"] = "Quản lý Banner";
+    Layout = "_AdminLayout";
+}
+
+<div class="data-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0"><i class="fas fa-images me-2"></i>Banner trang chủ (@Model.Count)</h5>
+        <a href="/Admin/CreateBanner" class="btn-admin"><i class="fas fa-plus me-1"></i> Thêm banner</a>
+    </div>
+
+    <div class="table-wrap"><table class="admin-table">
+        <thead>
+            <tr>
+                <th>Ảnh</th>
+                <th>Nội dung</th>
+                <th>Link</th>
+                <th>Thứ tự</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var b in Model)
+            {
+                <tr>
+                    <td>
+                        @if (!string.IsNullOrEmpty(b.ImageUrl))
+                        {
+                            <img src="@b.ImageUrl" alt="@b.Title" style="width:140px;height:70px;object-fit:cover;border-radius:8px;" />
+                        }
+                        else
+                        {
+                            <div style="width:140px;height:70px;background:linear-gradient(135deg,#ff7e29,#ffc94d);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;">🖼️</div>
+                        }
+                    </td>
+                    <td><strong>@b.Title</strong><br /><small class="text-muted">@b.Subtitle</small></td>
+                    <td>@b.LinkUrl<br /><small>@b.ButtonText</small></td>
+                    <td>@b.DisplayOrder</td>
+                    <td><span class="badge bg-@(b.IsActive ? "success" : "secondary")">@(b.IsActive ? "Hiển thị" : "Ẩn")</span></td>
+                    <td>
+                        <a href="/Admin/EditBanner/@b.BannerId" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></a>
+                        <form asp-action="DeleteBanner" method="post" class="d-inline" onsubmit="return confirm('Xóa banner này?')">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@b.BannerId" />
+                            <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table></div>
+</div>

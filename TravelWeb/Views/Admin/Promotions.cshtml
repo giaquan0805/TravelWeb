@@ -1,0 +1,77 @@
+@model List<TravelWeb.Models.Promotion>
+@{
+    ViewData["Title"] = "Quản lý Khuyến mãi/Coupon";
+    Layout = "_AdminLayout";
+}
+
+<div class="data-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0"><i class="fas fa-gift me-2"></i>Khuyến mãi/Coupon (@Model.Count)</h5>
+        <a href="/Admin/CreatePromotion" class="btn-admin"><i class="fas fa-plus me-1"></i> Thêm coupon</a>
+    </div>
+
+    <form method="get" class="mb-3">
+        <div class="input-group">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm mã hoặc tên khuyến mãi..." />
+            <button type="submit" class="btn-admin">Tìm</button>
+        </div>
+    </form>
+
+    <div class="table-wrap"><table class="admin-table">
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Tên khuyến mãi</th>
+                <th>Giảm</th>
+                <th>Đơn tối thiểu</th>
+                <th>Thời gian</th>
+                <th>Lượt dùng</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td><strong class="text-warm">@p.Code</strong></td>
+                    <td>@p.Title<br /><small class="text-muted">@p.Description</small></td>
+                    <td>
+                        @if (p.DiscountPercent > 0)
+                        {
+                            <span>@p.DiscountPercent.ToString("0")%</span>
+                        }
+                        @if (p.DiscountAmount > 0)
+                        {
+                            <div>@p.DiscountAmount.ToString("N0")đ</div>
+                        }
+                    </td>
+                    <td>@p.MinOrderAmount.ToString("N0")đ</td>
+                    <td>
+                        @(p.StartDate?.ToString("dd/MM/yyyy") ?? "Không giới hạn")<br />
+                        <small>đến @(p.EndDate?.ToString("dd/MM/yyyy") ?? "Không giới hạn")</small>
+                    </td>
+                    <td>@p.UsedCount / @(p.UsageLimit?.ToString() ?? "∞")</td>
+                    <td>
+                        @if (p.IsValidNow)
+                        {
+                            <span class="badge bg-success">Đang áp dụng</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Không hoạt động</span>
+                        }
+                    </td>
+                    <td>
+                        <a href="/Admin/EditPromotion/@p.PromotionId" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></a>
+                        <form asp-action="DeletePromotion" method="post" class="d-inline" onsubmit="return confirm('Xóa coupon này?')">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@p.PromotionId" />
+                            <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table></div>
+</div>

@@ -1,0 +1,584 @@
+@model TravelWeb.Models.Tour
+@{
+    ViewData["Title"] = Model.Name;
+    var relatedTours = ViewBag.RelatedTours as List<TravelWeb.Models.Tour>;
+    var approvedReviews = Model.Reviews?.Where(r => r.Status == "approved").OrderByDescending(r => r.CreatedAt).ToList() ?? new List<TravelWeb.Models.Review>();
+    bool canReview = ViewBag.CanReview == true;
+    bool hasReviewed = ViewBag.HasReviewed == true;
+}
+
+<section class="section">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Tour" asp-action="Index">Tour</a></li>
+                <li class="breadcrumb-item active">@Model.Name</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <!-- Tour info -->
+            <div class="col-lg-8">
+                <div class="tour-detail-header">
+                    @if (!string.IsNullOrEmpty(Model.ThumbnailUrl))
+                    {
+                        <img src="@Model.ThumbnailUrl" class="tour-detail-image" alt="@Model.Name" />
+                    }
+                    else
+                    {
+                        <div class="tour-detail-image-placeholder">🏖️</div>
+                    }
+                    <div class="tour-detail-body">
+                        <h2>@Model.Name</h2>
+                        <div class="tour-meta">
+                            <span class="tour-meta-item"><i class="fas fa-map-marker-alt"></i> @Model.Destination?.Name</span>
+                            <span class="tour-meta-item"><i class="fas fa-clock"></i> @Model.DurationDays ngày @Model.DurationNights đêm</span>
+                            <span class="tour-meta-item"><i class="fas fa-bus"></i> @Model.TransportType</span>
+                            <span class="tour-meta-item"><i class="fas fa-plane-departure"></i> @Model.DepartureLocation</span>
+                            <span class="tour-meta-item"><i class="fas fa-users"></i> Tối đa @Model.MaxParticipants người</span>
+                        </div>
+
+                        <hr />
+
+                        <h4 class="mt-4 mb-3">📝 Mô tả tour</h4>
+                        <p>@Model.Description</p>
+                        @if (!string.IsNullOrEmpty(Model.Detail))
+                        {
+                            <div>@Model.Detail</div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.Includes))
+                        {
+                            <h4 class="mt-4 mb-3">✅ Bao gồm</h4>
+                            <p>@Model.Includes</p>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.Excludes))
+                        {
+                            <h4 class="mt-4 mb-3">❌ Không bao gồm</h4>
+                            <p>@Model.Excludes</p>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.Notes))
+                        {
+                            <h4 class="mt-4 mb-3">⚠️ Lưu ý</h4>
+                            <p>@Model.Notes</p>
+                        }
+                    </div>
+                </div>
+
+                <!-- Reviews -->
+                <div class="review-section mt-4">
+
+                    <!-- Header tổng quan -->
+                    <div class="review-header">
+                        <div class="review-score-big">
+                            <div class="score-number">@(Model.RatingAvg > 0 ? Model.RatingAvg.ToString("0.0") : "—")</div>
+                            <div class="score-stars">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= Math.Round(Model.RatingAvg))
+                                    {
+                                        <i class="fas fa-star"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="far fa-star"></i>
+                                    }
+                                }
+                            </div>
+                            <div class="score-count">@approvedReviews.Count đánh giá</div>
+                        </div>
+                        <div class="review-bars">
+                            @for (int star = 5; star >= 1; star--)
+                            {
+                                int cnt = approvedReviews.Count(r => r.Rating == star);
+                                int pct = approvedReviews.Any() ? (int)Math.Round((double)cnt / approvedReviews.Count * 100) : 0;
+                                <div class="review-bar-row">
+                                    <span class="bar-label">@star <i class="fas fa-star" style="color:#fbbf24;font-size:11px;"></i></span>
+                                    <div class="bar-track"><div class="bar-fill" style="width:@pct%"></div></div>
+                                    <span class="bar-count">@cnt</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Danh sách đánh giá -->
+                    @if (approvedReviews.Any())
+                    {
+                        <div class="review-list">
+                            @foreach (var r in approvedReviews.Take(5))
+                            {
+                                <div class="review-card">
+                                    <div class="review-card-top">
+                                        <div class="reviewer-avatar">
+                                            @(r.User?.FullName?.Substring(0,1).ToUpper() ?? "K")
+                                        </div>
+                                        <div class="reviewer-info">
+                                            <strong>@(r.User?.FullName ?? "Khách hàng")</strong>
+                                            <span>@r.CreatedAt.ToString("dd/MM/yyyy")</span>
+                                        </div>
+                                        <div class="review-card-stars">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="@(i <= r.Rating ? "fas" : "far") fa-star"></i>
+                                            }
+                                        </div>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(r.Title))
+                                    {
+                                        <h6 class="review-card-title">@r.Title</h6>
+                                    }
+                                    @if (!string.IsNullOrEmpty(r.Content))
+                                    {
+                                        <p class="review-card-content">@r.Content</p>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="review-empty">
+                            <i class="far fa-comment-dots"></i>
+                            <p>Chưa có đánh giá nào</p>
+                            <span>Hãy là người đầu tiên chia sẻ trải nghiệm!</span>
+                        </div>
+                    }
+
+                    <!-- Form gửi đánh giá -->
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        if (canReview && !hasReviewed)
+                        {
+                            <div class="review-form-wrap">
+                                <h5 class="review-form-title">
+                                    <i class="fas fa-pen me-2"></i>Gửi đánh giá của bạn
+                                </h5>
+                                <form asp-action="AddReview" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="tourId" value="@Model.TourId" />
+                                    <input type="hidden" name="rating" id="ratingValue" value="5" />
+
+                                    <!-- Chọn sao bằng click -->
+                                    <div class="star-picker-wrap">
+                                        <label class="form-label">Đánh giá của bạn</label>
+                                        <div class="star-picker" id="starPicker">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="fas fa-star star-pick active" data-val="@i"></i>
+                                            }
+                                        </div>
+                                        <span class="star-label" id="starLabel">Tuyệt vời</span>
+                                    </div>
+
+                                    <div class="row g-3 mt-1">
+                                        <div class="col-12">
+                                            <label class="form-label">Tiêu đề đánh giá</label>
+                                            <input name="title" class="form-control"
+                                                   placeholder="VD: Tour rất tuyệt vời, hướng dẫn viên nhiệt tình!" />
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label">Nội dung <span style="color:#ef4444">*</span></label>
+                                            <textarea name="content" class="form-control" rows="4" required
+                                                      placeholder="Chia sẻ trải nghiệm thực tế của bạn về tour này..."></textarea>
+                                        </div>
+                                        <div class="col-12">
+                                            <button type="submit" class="btn-submit-review">
+                                                <i class="fas fa-paper-plane me-2"></i>Gửi đánh giá
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        }
+                        else if (hasReviewed)
+                        {
+                            <div class="review-done-box">
+                                <i class="fas fa-check-circle"></i>
+                                <div>
+                                    <strong>Bạn đã đánh giá tour này</strong>
+                                    <span>Cảm ơn bạn đã chia sẻ trải nghiệm!</span>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="review-login-box">
+                            <i class="fas fa-user-circle"></i>
+                            <div>
+                                <strong>Đăng nhập để gửi đánh giá</strong>
+                                <span>Bạn cần đăng nhập và đã đặt tour để có thể đánh giá</span>
+                            </div>
+                            <a asp-controller="Account" asp-action="Login" class="btn-brand" style="white-space:nowrap;">
+                                Đăng nhập
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Price box -->
+            <div class="col-lg-4">
+                <div class="price-box">
+                    <p class="mb-0">Giá từ</p>
+                    <div class="price">@Model.FinalPrice.ToString("N0") đ</div>
+                    @if (Model.DiscountPercent > 0)
+                    {
+                        <p><del>@Model.PriceAdult.ToString("N0") đ</del> <span class="badge bg-danger ms-2">-@Model.DiscountPercent.ToString("0")%</span></p>
+                    }
+                    <hr style="border-color: rgba(255,255,255,0.3);" />
+                    <p class="mb-1"><i class="fas fa-child me-2"></i>Trẻ em: @(Model.PriceChild?.ToString("N0") ?? "0") đ</p>
+                    <p class="mb-3"><i class="fas fa-user me-2"></i>Người lớn: @Model.PriceAdult.ToString("N0") đ</p>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Booking" asp-action="Create" asp-route-tourId="@Model.TourId"
+                           class="btn-book-now">
+                            <span class="btn-book-icon"><i class="fas fa-shopping-cart"></i></span>
+                            <span class="btn-book-text">
+                                <span class="btn-book-main">Đặt tour ngay</span>
+                                <span class="btn-book-sub">Xác nhận trong 2 giờ</span>
+                            </span>
+                            <i class="fas fa-arrow-right btn-book-arrow"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login"
+                           asp-route-returnUrl="@Url.Action("Details", "Tour", new { id = Model.TourId })"
+                           class="btn-book-now btn-book-login">
+                            <span class="btn-book-icon"><i class="fas fa-sign-in-alt"></i></span>
+                            <span class="btn-book-text">
+                                <span class="btn-book-main">Đăng nhập để đặt tour</span>
+                                <span class="btn-book-sub">Tham gia ngay hôm nay</span>
+                            </span>
+                            <i class="fas fa-arrow-right btn-book-arrow"></i>
+                        </a>
+                    }
+
+                    <a href="tel:19001234" class="btn-hotline">
+                        <i class="fas fa-phone-alt"></i>
+                        <span>Hotline: <strong>1900 1234</strong></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Khách sạn gợi ý cùng điểm đến -->
+        @{
+            var suggestedHotels = ViewBag.SuggestedHotels as List<TravelWeb.Models.Hotel>;
+        }
+        @if (suggestedHotels != null && suggestedHotels.Any())
+        {
+            <div class="mt-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <span class="section-tag" style="margin-bottom:8px; display:inline-block;">Nghỉ dưỡng</span>
+                        <h3 style="font-size:22px; font-weight:800; margin:0;">
+                            🏨 Khách sạn tại @Model.Destination?.Name
+                        </h3>
+                    </div>
+                    <a asp-controller="Hotel" asp-action="Index"
+                       asp-route-destinationId="@Model.DestinationId"
+                       class="btn-outline-warm btn-sm">
+                        Xem thêm <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="row g-4">
+                    @foreach (var h in suggestedHotels)
+                    {
+                        <div class="col-md-4">
+                            <div class="hotel-card">
+                                <a asp-controller="Hotel" asp-action="Details" asp-route-id="@h.HotelId" class="hotel-img-link">
+                                    @if (!string.IsNullOrEmpty(h.ThumbnailUrl))
+                                    {
+                                        <img src="@h.ThumbnailUrl" alt="@h.Name" class="hotel-thumb" />
+                                    }
+                                    else
+                                    {
+                                        <div class="hotel-thumb-placeholder">🏨</div>
+                                    }
+                                    <div class="hotel-stars-badge">
+                                        @for (int i = 0; i < h.StarRating; i++) { <i class="fas fa-star"></i> }
+                                    </div>
+                                </a>
+                                <div class="hotel-card-body">
+                                    <h5 class="hotel-name">
+                                        <a asp-controller="Hotel" asp-action="Details" asp-route-id="@h.HotelId">@h.Name</a>
+                                    </h5>
+                                    @if (!string.IsNullOrEmpty(h.Address))
+                                    {
+                                        <div class="hotel-location">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            @(h.Address.Length > 45 ? h.Address.Substring(0, 45) + "…" : h.Address)
+                                        </div>
+                                    }
+                                    @if (!string.IsNullOrEmpty(h.Amenities))
+                                    {
+                                        <div class="hotel-amenities">
+                                            @foreach (var a in h.Amenities.Split(',').Take(3))
+                                            {
+                                                <span class="amenity-tag">@a.Trim()</span>
+                                            }
+                                        </div>
+                                    }
+                                    <div class="hotel-price-row">
+                                        <div>
+                                            <div style="font-size:11px; color:var(--text-muted);">Giá từ</div>
+                                            <div class="hotel-price">
+                                                @((h.Rooms?.Any() == true ? h.Rooms.Min(r => r.PricePerNight) : 0).ToString("N0"))đ
+                                                <span style="font-size:11px; font-weight:400; color:var(--text-muted);">/đêm</span>
+                                            </div>
+                                        </div>
+                                        <a asp-controller="Hotel" asp-action="Details" asp-route-id="@h.HotelId"
+                                           class="btn-warm btn-sm">Xem phòng</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Related Tours -->
+        @if (relatedTours != null && relatedTours.Any())
+        {
+            <div class="mt-5">
+                <h3 class="mb-4">🔥 Tour liên quan</h3>
+                <div class="row g-4">
+                    @foreach (var t in relatedTours)
+                    {
+                        <div class="col-md-4">
+                            <div class="tour-card">
+                                @if (!string.IsNullOrEmpty(t.ThumbnailUrl))
+                                {
+                                    <img src="@t.ThumbnailUrl" class="tour-card-img" alt="@t.Name" />
+                                }
+                                else
+                                {
+                                    <div class="tour-card-img-placeholder">🏖️</div>
+                                }
+                                <div class="tour-card-body">
+                                    <h5 class="tour-card-title"><a asp-action="Details" asp-route-id="@t.TourId">@t.Name</a></h5>
+                                    <p class="tour-info"><i class="fas fa-map-marker-alt"></i> @t.Destination?.Name</p>
+                                    <div class="tour-price">
+                                        <div class="tour-price-current">@t.FinalPrice.ToString("N0") đ</div>
+                                        <a asp-action="Details" asp-route-id="@t.TourId" class="btn btn-warm">Xem</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<style>
+/* ══ REVIEW SECTION ══ */
+.review-section {
+    background: var(--white);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+/* Header tổng quan */
+.review-header {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+    padding: 28px 28px 24px;
+    background: linear-gradient(135deg, #0f172a, #1e3a6e);
+    color: white;
+}
+
+.review-score-big {
+    text-align: center;
+    flex-shrink: 0;
+    min-width: 100px;
+}
+
+.score-number {
+    font-size: 52px;
+    font-weight: 800;
+    color: #fbbf24;
+    line-height: 1;
+}
+
+.score-stars { color: #fbbf24; font-size: 16px; margin: 6px 0 4px; }
+.score-count { font-size: 12.5px; opacity: .65; }
+
+/* Progress bars */
+.review-bars { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+
+.review-bar-row {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 12.5px;
+}
+
+.bar-label { width: 28px; text-align: right; opacity: .8; flex-shrink: 0; }
+.bar-track {
+    flex: 1; height: 7px; border-radius: 4px;
+    background: rgba(255,255,255,.15); overflow: hidden;
+}
+.bar-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, #fbbf24, #f59e0b);
+    transition: width .6s ease;
+}
+.bar-count { width: 20px; opacity: .65; font-size: 12px; }
+
+/* Danh sách đánh giá */
+.review-list { padding: 20px 28px; display: flex; flex-direction: column; gap: 16px; }
+
+.review-card {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    transition: box-shadow .2s;
+}
+.review-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.07); }
+
+.review-card-top {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+}
+
+.reviewer-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--brand), #f97316);
+    color: white; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px; flex-shrink: 0;
+}
+
+.reviewer-info { flex: 1; }
+.reviewer-info strong { display: block; font-size: 14px; color: var(--dark); }
+.reviewer-info span  { font-size: 12px; color: var(--text-muted); }
+
+.review-card-stars { color: #fbbf24; font-size: 14px; }
+.review-card-stars .far { color: #d1d5db; }
+
+.review-card-title {
+    font-size: 14.5px; font-weight: 700; color: var(--dark);
+    margin: 0 0 6px;
+}
+.review-card-content {
+    font-size: 14px; color: var(--text-muted);
+    line-height: 1.7; margin: 0;
+}
+
+/* Empty state */
+.review-empty {
+    padding: 48px 28px; text-align: center; color: var(--text-muted);
+}
+.review-empty i { font-size: 3rem; opacity: .25; display: block; margin-bottom: 12px; }
+.review-empty p { font-size: 16px; font-weight: 600; margin: 0 0 4px; color: var(--dark); }
+.review-empty span { font-size: 13.5px; }
+
+/* Form gửi đánh giá */
+.review-form-wrap {
+    padding: 24px 28px 28px;
+    border-top: 1px solid var(--border);
+    background: #fafbfc;
+}
+
+.review-form-title {
+    font-size: 16px; font-weight: 800; color: var(--dark);
+    margin-bottom: 20px; display: flex; align-items: center;
+}
+
+/* Star picker */
+.star-picker-wrap { margin-bottom: 4px; }
+.star-picker {
+    display: flex; gap: 6px; margin: 8px 0 6px;
+}
+.star-pick {
+    font-size: 30px; color: #fbbf24; cursor: pointer;
+    transition: transform .15s, color .15s;
+}
+.star-pick:hover { transform: scale(1.2); }
+.star-pick.inactive { color: #d1d5db; }
+.star-label {
+    font-size: 13px; font-weight: 600; color: var(--brand);
+    display: inline-block; margin-left: 4px;
+}
+
+/* Submit button */
+.btn-submit-review {
+    background: linear-gradient(135deg, var(--brand), #f97316);
+    color: white; border: none;
+    padding: 13px 32px; border-radius: 10px;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all .2s;
+    display: inline-flex; align-items: center; gap: 8px;
+    box-shadow: 0 4px 14px rgba(232,66,28,.35);
+}
+.btn-submit-review:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(232,66,28,.45);
+}
+
+/* Done / Login boxes */
+.review-done-box, .review-login-box {
+    margin: 0 28px 24px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    display: flex; align-items: center; gap: 14px;
+}
+.review-done-box {
+    background: #d1fae5; border: 1px solid #6ee7b7;
+}
+.review-done-box i { color: #059669; font-size: 24px; }
+
+.review-login-box {
+    background: #f0f4ff; border: 1px solid #c7d7fe;
+}
+.review-login-box i { color: #6366f1; font-size: 24px; }
+
+.review-done-box div, .review-login-box div {
+    flex: 1; display: flex; flex-direction: column;
+}
+.review-done-box strong, .review-login-box strong {
+    font-size: 14.5px; color: var(--dark);
+}
+.review-done-box span, .review-login-box span {
+    font-size: 12.5px; color: var(--text-muted); margin-top: 2px;
+}
+
+@@media (max-width: 576px) {
+    .review-header { flex-direction: column; gap: 20px; text-align: center; }
+    .review-list, .review-form-wrap { padding: 16px; }
+}
+</style>
+
+@section Scripts {
+<script>
+const stars   = document.querySelectorAll('.star-pick');
+const hidden  = document.getElementById('ratingValue');
+const label   = document.getElementById('starLabel');
+const labels  = ['', 'Tệ', 'Không hài lòng', 'Bình thường', 'Tốt', 'Tuyệt vời'];
+
+stars.forEach(s => {
+    s.addEventListener('mouseenter', () => highlight(+s.dataset.val));
+    s.addEventListener('mouseleave', () => highlight(+(hidden?.value || 5)));
+    s.addEventListener('click', () => {
+        if (hidden) hidden.value = s.dataset.val;
+        if (label)  label.textContent = labels[+s.dataset.val];
+        highlight(+s.dataset.val);
+    });
+});
+
+function highlight(val) {
+    stars.forEach(s => {
+        s.classList.toggle('inactive', +s.dataset.val > val);
+        s.classList.toggle('active', +s.dataset.val <= val);
+    });
+}
+</script>
+}

@@ -1,0 +1,65 @@
+@model List<TravelWeb.Models.Contact>
+@{
+    ViewData["Title"] = "Quản lý Liên hệ";
+    Layout = "_AdminLayout";
+}
+
+<div class="data-card">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h5 class="mb-0"><i class="fas fa-envelope me-2"></i>Tin nhắn liên hệ (@Model.Count)</h5>
+        <div>
+            <a href="/Admin/Contacts" class="btn btn-sm @(string.IsNullOrEmpty(ViewBag.Status as string) ? "btn-dark" : "btn-outline-dark")">Tất cả</a>
+            <a href="/Admin/Contacts?status=new" class="btn btn-sm @(ViewBag.Status as string == "new" ? "btn-warning" : "btn-outline-warning")">Mới</a>
+            <a href="/Admin/Contacts?status=read" class="btn btn-sm @(ViewBag.Status as string == "read" ? "btn-info" : "btn-outline-info")">Đã đọc</a>
+            <a href="/Admin/Contacts?status=replied" class="btn btn-sm @(ViewBag.Status as string == "replied" ? "btn-success" : "btn-outline-success")">Đã phản hồi</a>
+        </div>
+    </div>
+
+    <form method="get" class="mb-3">
+        <div class="input-group">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm tên, email, SĐT..." />
+            <button class="btn-admin" type="submit">Tìm</button>
+        </div>
+    </form>
+
+    <div class="table-wrap"><table class="admin-table">
+        <thead>
+            <tr>
+                <th>Khách hàng</th>
+                <th>Liên hệ</th>
+                <th>Chủ đề</th>
+                <th>Nội dung</th>
+                <th>Trạng thái</th>
+                <th>Ngày gửi</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td><strong>@c.FullName</strong></td>
+                    <td>@c.Email<br /><small class="text-muted">@c.Phone</small></td>
+                    <td>@c.Subject</td>
+                    <td>@(c.Message.Length > 80 ? c.Message.Substring(0, 80) + "..." : c.Message)</td>
+                    <td><span class="badge bg-@(c.Status == "new" ? "warning text-dark" : c.Status == "replied" ? "success" : "info text-dark")">@c.Status</span></td>
+                    <td>@c.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        <a href="/Admin/ContactDetail/@c.ContactId" class="btn btn-sm btn-info"><i class="fas fa-eye"></i></a>
+                        <form asp-action="UpdateContactStatus" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@c.ContactId" />
+                            <input type="hidden" name="status" value="replied" />
+                            <button class="btn btn-sm btn-success" title="Đánh dấu đã phản hồi"><i class="fas fa-reply"></i></button>
+                        </form>
+                        <form asp-action="DeleteContact" method="post" class="d-inline" onsubmit="return confirm('Xóa tin nhắn này?')">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@c.ContactId" />
+                            <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table></div>
+</div>

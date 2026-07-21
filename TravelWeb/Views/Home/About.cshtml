@@ -1,0 +1,325 @@
+@{
+    ViewData["Title"] = "Giới thiệu";
+    var about = ViewBag.About as TravelWeb.Models.AboutContent;
+}
+
+<!-- Hero -->
+<div class="about-hero" style="@(!string.IsNullOrEmpty(about?.HeroImageUrl) ? $"background-image:linear-gradient(135deg,rgba(217,119,87,.82),rgba(196,98,61,.75)),url('{about.HeroImageUrl}') center/cover;" : "")">
+    <div class="container text-center">
+        <h1>@(about?.HeroTitle ?? "Về chúng tôi")</h1>
+        <p>@(about?.HeroSubtitle ?? "Người bạn đồng hành tin cậy trên mọi cung đường")</p>
+    </div>
+</div>
+
+<!-- Stats bar -->
+<div class="about-stats-bar">
+    <div class="container">
+        <div class="row g-0 text-center">
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <strong>@(about?.Stat1Value ?? "10+")</strong>
+                    <span>@(about?.Stat1Label ?? "Năm kinh nghiệm")</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <strong>@(about?.Stat2Value ?? "100K+")</strong>
+                    <span>@(about?.Stat2Label ?? "Khách hàng hài lòng")</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <strong>@(about?.Stat3Value ?? "500+")</strong>
+                    <span>@(about?.Stat3Label ?? "Tour đa dạng")</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item border-0">
+                    <strong>@(about?.Stat4Value ?? "50+")</strong>
+                    <span>@(about?.Stat4Label ?? "Điểm đến")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Story section -->
+<section class="about-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                @if (!string.IsNullOrEmpty(about?.StoryImageUrl))
+                {
+                    <img src="@about.StoryImageUrl" alt="@about.StoryTitle"
+                         class="about-main-img" />
+                }
+                else
+                {
+                    <div class="about-img-placeholder">
+                        <i class="fas fa-users"></i>
+                    </div>
+                }
+            </div>
+            <div class="col-lg-6">
+                <span class="about-tag">Câu chuyện</span>
+                <h2 class="about-h2">@(about?.StoryTitle ?? "Câu chuyện của chúng tôi")</h2>
+                <div class="about-body-text">
+                    @(about?.StoryContent ?? "Vi Vu Việt Nam được thành lập bởi những người trẻ đam mê du lịch, mong muốn mang đến những trải nghiệm khám phá tuyệt vời nhất cho du khách trong và ngoài nước.")
+                </div>
+                <div class="about-contact-quick">
+                    @if (!string.IsNullOrEmpty(about?.Phone))
+                    {
+                        <a href="tel:@about.Phone" class="about-contact-item">
+                            <i class="fas fa-phone-alt"></i>
+                            <span>@about.Phone</span>
+                        </a>
+                    }
+                    @if (!string.IsNullOrEmpty(about?.Email))
+                    {
+                        <a href="mailto:@about.Email" class="about-contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>@about.Email</span>
+                        </a>
+                    }
+                    @if (!string.IsNullOrEmpty(about?.WorkingHours))
+                    {
+                        <div class="about-contact-item">
+                            <i class="fas fa-clock"></i>
+                            <span>@about.WorkingHours</span>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(about?.Address))
+                    {
+                        <div class="about-contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>@about.Address</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Mission / Vision / Values -->
+<section class="about-section" style="background:var(--white);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="about-tag">Định hướng</span>
+            <h2 class="about-h2">Sứ mệnh & Giá trị</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="mvv-card">
+                    <div class="mvv-icon" style="background:linear-gradient(135deg,#6366f1,#818cf8);">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <h4>@(about?.MissionTitle ?? "Sứ mệnh")</h4>
+                    <p>@(about?.MissionContent ?? "Mang đến những trải nghiệm du lịch đáng nhớ, an toàn và chất lượng.")</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mvv-card">
+                    <div class="mvv-icon" style="background:linear-gradient(135deg,#06b6d4,#22d3ee);">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <h4>@(about?.VisionTitle ?? "Tầm nhìn")</h4>
+                    <p>@(about?.VisionContent ?? "Trở thành công ty du lịch số 1 Việt Nam về chất lượng dịch vụ.")</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mvv-card">
+                    <div class="mvv-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);">
+                        <i class="fas fa-gem"></i>
+                    </div>
+                    <h4>@(about?.ValuesTitle ?? "Giá trị cốt lõi")</h4>
+                    <p>@(about?.ValuesContent ?? "Uy tín – Tận tâm – Chuyên nghiệp – Sáng tạo.")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Team section -->
+@if (!string.IsNullOrEmpty(about?.TeamImageUrl) || !string.IsNullOrEmpty(about?.TeamContent))
+{
+    <section class="about-section">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6 order-lg-2">
+                    @if (!string.IsNullOrEmpty(about?.TeamImageUrl))
+                    {
+                        <img src="@about.TeamImageUrl" alt="@about.TeamTitle"
+                             class="about-main-img" />
+                    }
+                </div>
+                <div class="col-lg-6 order-lg-1">
+                    <span class="about-tag">Đội ngũ</span>
+                    <h2 class="about-h2">@(about?.TeamTitle ?? "Đội ngũ của chúng tôi")</h2>
+                    <div class="about-body-text">@about?.TeamContent</div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- CTA -->
+<section class="about-cta">
+    <div class="container text-center">
+        <h2>Sẵn sàng khám phá cùng chúng tôi?</h2>
+        <p>Hàng trăm tour hấp dẫn đang chờ bạn — đặt ngay hôm nay!</p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap mt-4">
+            <a asp-controller="Tour" asp-action="Index" class="btn-brand">
+                <i class="fas fa-map-marked-alt me-2"></i>Xem tour ngay
+            </a>
+            <a asp-controller="Home" asp-action="Contact" class="btn-outline-warm">
+                <i class="fas fa-phone-alt me-2"></i>Liên hệ tư vấn
+            </a>
+        </div>
+    </div>
+</section>
+
+<style>
+/* ── About page styles ── */
+.about-hero {
+    background: linear-gradient(135deg, #D97757 0%, #c4623d 100%);
+    color: white;
+    padding: 80px 0 70px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+.about-hero::after {
+    content:''; position:absolute; bottom:-2px; left:0; right:0; height:50px;
+    background:var(--bg); clip-path:ellipse(55% 100% at 50% 100%);
+}
+.about-hero h1 { font-size:48px; font-weight:800; letter-spacing:-.03em; margin-bottom:14px; }
+.about-hero p  { font-size:18px; opacity:.78; max-width:520px; margin:0 auto; }
+
+/* Stats bar */
+.about-stats-bar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0;
+}
+.stat-item {
+    padding: 26px 20px;
+    border-right: 1px solid var(--border);
+}
+.stat-item strong {
+    display: block;
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--brand);
+    letter-spacing: -.02em;
+    line-height: 1;
+}
+.stat-item span {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    display: block;
+}
+
+/* Sections */
+.about-section { padding: 72px 0; }
+
+.about-tag {
+    display: inline-block;
+    background: rgba(232,66,28,.08);
+    color: var(--brand);
+    border: 1px solid rgba(232,66,28,.15);
+    border-radius: 50px;
+    padding: 4px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.about-h2 {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    color: var(--dark);
+    margin-bottom: 18px;
+    line-height: 1.2;
+}
+
+.about-body-text {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+    white-space: pre-line;
+}
+
+/* Main image */
+.about-main-img {
+    width: 100%;
+    border-radius: 16px;
+    object-fit: cover;
+    max-height: 440px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.14);
+}
+
+.about-img-placeholder {
+    width: 100%; height: 380px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--brand), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 80px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.14);
+}
+
+/* Contact quick */
+.about-contact-quick { display: flex; flex-direction: column; gap: 10px; }
+.about-contact-item {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 14.5px; color: var(--text); text-decoration: none;
+    transition: color .2s;
+}
+.about-contact-item:hover { color: var(--brand); }
+.about-contact-item i {
+    width: 36px; height: 36px; border-radius: 9px;
+    background: rgba(232,66,28,.08);
+    color: var(--brand); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+
+/* MVV cards */
+.mvv-card {
+    background: var(--bg);
+    border-radius: 16px;
+    padding: 32px 28px;
+    border: 1px solid var(--border);
+    height: 100%;
+    transition: transform .25s, box-shadow .25s;
+}
+.mvv-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,.1); }
+.mvv-icon {
+    width: 56px; height: 56px; border-radius: 14px;
+    color: white; font-size: 24px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+}
+.mvv-card h4 { font-size: 18px; font-weight: 800; margin-bottom: 10px; color: var(--dark); }
+.mvv-card p  { font-size: 14.5px; color: var(--text-muted); line-height: 1.7; margin: 0; }
+
+/* CTA */
+.about-cta {
+    background: linear-gradient(135deg, var(--dark), #1e3a6e);
+    color: white;
+    padding: 72px 0;
+}
+.about-cta h2 { font-size: 36px; font-weight: 800; letter-spacing: -.03em; margin-bottom: 10px; }
+.about-cta p  { font-size: 17px; opacity: .72; }
+
+@@media (max-width: 768px) {
+    .about-hero h1 { font-size: 32px; }
+    .about-h2 { font-size: 26px; }
+    .stat-item strong { font-size: 26px; }
+    .about-cta h2 { font-size: 26px; }
+}
+</style>

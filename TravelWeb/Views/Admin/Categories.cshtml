@@ -1,0 +1,97 @@
+@model List<TravelWeb.Models.Category>
+@{
+    ViewData["Title"] = "Quản lý Danh mục";
+    Layout = "_AdminLayout";
+}
+
+<div class="data-card">
+    <div class="data-card-header">
+        <h5>
+            <span class="card-icon"><i class="fas fa-tags"></i></span>
+            Danh mục Tour
+            <span style="background:#ede9fe;color:#5b21b6;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:700;margin-left:6px;">@Model.Count</span>
+        </h5>
+        <a href="/Admin/CreateCategory" class="btn-admin">
+            <i class="fas fa-plus"></i> Thêm danh mục
+        </a>
+    </div>
+
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th style="width:60px;">#</th>
+                <th style="width:90px;">Ảnh / Icon</th>
+                <th>Tên danh mục</th>
+                <th>Slug</th>
+                <th>Mô tả</th>
+                <th style="width:120px; text-align:center;">Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>
+                        <span style="background:#f1f5f9;color:#64748b;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">
+                            @c.CategoryId
+                        </span>
+                    </td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(c.ThumbnailUrl))
+                        {
+                            <img src="@c.ThumbnailUrl" alt="@c.Name"
+                                 style="width:54px;height:54px;object-fit:cover;border-radius:10px;border:2px solid #e2e8f0;" />
+                        }
+                        else if (!string.IsNullOrEmpty(c.Icon))
+                        {
+                            <div style="width:54px;height:54px;border-radius:10px;background:#f8fafc;border:2px solid #e2e8f0;display:flex;align-items:center;justify-content:center;font-size:28px;">
+                                @c.Icon
+                            </div>
+                        }
+                        else
+                        {
+                            <div style="width:54px;height:54px;border-radius:10px;background:#f1f5f9;border:2px dashed #cbd5e1;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:20px;">
+                                <i class="fas fa-image"></i>
+                            </div>
+                        }
+                    </td>
+                    <td>
+                        <strong style="font-size:14.5px;color:#0f172a;">@c.Name</strong>
+                    </td>
+                    <td>
+                        <code style="background:#f1f5f9;padding:3px 8px;border-radius:6px;font-size:12px;color:#475569;">@c.Slug</code>
+                    </td>
+                    <td style="color:#64748b;font-size:13.5px;max-width:240px;">
+                        @(string.IsNullOrEmpty(c.Description) ? "—" : (c.Description.Length > 60 ? c.Description.Substring(0, 60) + "…" : c.Description))
+                    </td>
+                    <td style="text-align:center;">
+                        <a href="/Admin/EditCategory/@c.CategoryId"
+                           style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:#fef3c7;color:#92400e;text-decoration:none;transition:all .2s;margin-right:4px;"
+                           title="Chỉnh sửa">
+                            <i class="fas fa-edit" style="font-size:13px;"></i>
+                        </a>
+                        <form asp-action="DeleteCategory" method="post" style="display:inline"
+                              onsubmit="return confirm('Xóa danh mục «@c.Name»?')">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@c.CategoryId" />
+                            <button type="submit"
+                                    style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:#fee2e2;color:#991b1b;border:none;cursor:pointer;transition:all .2s;"
+                                    title="Xóa">
+                                <i class="fas fa-trash" style="font-size:13px;"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="6" style="text-align:center;padding:48px;color:#94a3b8;">
+                        <i class="fas fa-tags" style="font-size:2rem;display:block;margin-bottom:12px;opacity:.3;"></i>
+                        Chưa có danh mục nào. <a href="/Admin/CreateCategory" style="color:#6366f1;">Thêm ngay</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

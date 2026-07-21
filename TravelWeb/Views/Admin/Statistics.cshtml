@@ -1,0 +1,97 @@
+@{
+    ViewData["Title"] = "Thống kê";
+    Layout = "_AdminLayout";
+    var topTours = ViewBag.TopTours as List<TravelWeb.Models.Tour>;
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card purple">
+            <div class="stat-card-icon"><i class="fas fa-coins"></i></div>
+            <p>Doanh thu năm @ViewBag.Year</p>
+            <h3>@(((decimal)ViewBag.TotalRevenue).ToString("N0"))đ</h3>
+            <div class="trend"><i class="fas fa-chart-line me-1"></i> Tổng doanh thu</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card orange">
+            <div class="stat-card-icon"><i class="fas fa-suitcase"></i></div>
+            <p>Tổng booking</p>
+            <h3>@ViewBag.TotalBookings</h3>
+            <div class="trend"><i class="fas fa-calendar me-1"></i> Tất cả thời gian</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card green">
+            <div class="stat-card-icon"><i class="fas fa-check-circle"></i></div>
+            <p>Hoàn thành</p>
+            <h3>@ViewBag.CompletedBookings</h3>
+            <div class="trend"><i class="fas fa-thumbs-up me-1"></i> Booking xong</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card red">
+            <div class="stat-card-icon"><i class="fas fa-times-circle"></i></div>
+            <p>Đã hủy</p>
+            <h3>@ViewBag.CancelledBookings</h3>
+            <div class="trend"><i class="fas fa-ban me-1"></i> Booking hủy</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-7">
+        <div class="data-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5><i class="fas fa-chart-column me-2"></i>Doanh thu theo tháng</h5>
+                <form method="get" class="d-flex gap-2">
+                    <input type="number" name="year" value="@ViewBag.Year" class="form-control form-control-sm" style="width:110px" />
+                    <button class="btn btn-sm btn-dark">Lọc</button>
+                </form>
+            </div>
+            <div class="table-wrap"><table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Tháng</th>
+                        <th>Số booking</th>
+                        <th>Doanh thu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in ViewBag.MonthlyRevenue)
+                    {
+                        <tr>
+                            <td>Tháng @item.Month</td>
+                            <td>@item.Count</td>
+                            <td><strong>@item.Revenue.ToString("N0")đ</strong></td>
+                        </tr>
+                    }
+                </tbody>
+            </table></div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="data-card">
+            <h5><i class="fas fa-ranking-star me-2"></i>Top tour bán chạy</h5>
+            <div class="table-wrap"><table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Tour</th>
+                        <th>Lượt đặt</th>
+                        <th>Lượt xem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in topTours ?? new())
+                    {
+                        <tr>
+                            <td>@t.Name</td>
+                            <td><span class="badge bg-warning text-dark">@t.BookingCount</span></td>
+                            <td><span class="badge bg-info">@t.ViewCount</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table></div>
+        </div>
+    </div>
+</div>

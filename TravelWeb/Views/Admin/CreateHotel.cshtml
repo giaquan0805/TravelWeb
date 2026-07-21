@@ -1,0 +1,119 @@
+@model TravelWeb.Models.Hotel
+@{
+    ViewData["Title"] = "Thêm Khách sạn";
+    Layout = "_AdminLayout";
+    var destinations = ViewBag.Destinations as List<TravelWeb.Models.Destination>;
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="data-card">
+            <div class="data-card-header">
+                <h5><span class="card-icon"><i class="fas fa-plus"></i></span> Thêm khách sạn mới</h5>
+            </div>
+            <form asp-action="CreateHotel" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label">Tên khách sạn <span style="color:#ef4444">*</span></label>
+                        <input asp-for="Name" class="form-control" required placeholder="VD: Vinpearl Resort Phú Quốc" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Hạng sao</label>
+                        <select asp-for="StarRating" class="form-select">
+                            <option value="5">⭐⭐⭐⭐⭐ 5 sao</option>
+                            <option value="4">⭐⭐⭐⭐ 4 sao</option>
+                            <option value="3" selected>⭐⭐⭐ 3 sao</option>
+                            <option value="2">⭐⭐ 2 sao</option>
+                            <option value="1">⭐ 1 sao</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Điểm đến <span style="color:#ef4444">*</span></label>
+                        <select asp-for="DestinationId" class="form-select" required>
+                            <option value="">-- Chọn điểm đến --</option>
+                            @foreach (var d in destinations ?? new())
+                            {
+                                <option value="@d.DestinationId">@d.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Slug (URL)</label>
+                        <input asp-for="Slug" class="form-control" placeholder="vinpearl-resort-phu-quoc" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Địa chỉ</label>
+                        <input asp-for="Address" class="form-control" placeholder="123 Đường ABC, Phú Quốc, Kiên Giang" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Số điện thoại</label>
+                        <input asp-for="Phone" class="form-control" placeholder="0297 123 4567" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input asp-for="Email" class="form-control" placeholder="info@hotel.com" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Tiện ích (cách nhau bởi dấu phẩy)</label>
+                        <input asp-for="Amenities" class="form-control" placeholder="Wifi,Hồ bơi,Spa,Nhà hàng,Bar,Bãi biển riêng" />
+                        <small class="text-muted">VD: Wifi, Hồ bơi, Spa, Nhà hàng, Gym, Bãi biển riêng</small>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Mô tả</label>
+                        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Mô tả ngắn về khách sạn..."></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Ảnh đại diện</label>
+                        <input type="file" name="imageFile" accept="image/*" class="form-control"
+                               onchange="previewImg(this,'imgPrev')" />
+                        <img id="imgPrev" style="display:none;margin-top:10px;height:180px;width:100%;object-fit:cover;border-radius:10px;" />
+                    </div>
+                    <div class="col-12 d-flex gap-2 pt-2">
+                        <a href="/Admin/Hotels" class="btn btn-secondary"><i class="fas fa-arrow-left me-1"></i>Hủy</a>
+                        <button type="submit" class="btn-admin"><i class="fas fa-save me-1"></i>Lưu khách sạn</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="data-card" style="position:sticky;top:76px;">
+            <h6 style="font-size:13px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px;">
+                <i class="fas fa-cog me-2"></i>Cài đặt
+            </h6>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label">Trạng thái</label>
+                    <select asp-for="Status" class="form-select">
+                        <option value="active">✅ Đang hoạt động</option>
+                        <option value="inactive">⏸ Tạm dừng</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <div style="background:#f8fafc;border-radius:10px;padding:14px 16px;border:1.5px solid #e2e8f0;">
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;font-size:13.5px;">
+                            <input asp-for="IsFeatured" type="checkbox" style="accent-color:#6366f1;width:16px;height:16px;" />
+                            Hiển thị nổi bật
+                        </label>
+                        <small class="text-muted d-block mt-1">Hiện ở trang chủ và đầu danh sách</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function previewImg(input, id) {
+    const el = document.getElementById(id);
+    if (input.files && input.files[0]) {
+        const r = new FileReader();
+        r.onload = e => { el.src = e.target.result; el.style.display = 'block'; };
+        r.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+}

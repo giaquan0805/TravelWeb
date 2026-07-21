@@ -1,0 +1,288 @@
+@model List<TravelWeb.Models.Room>
+@{
+    ViewData["Title"] = "Quản lý Phòng";
+    Layout = "_AdminLayout";
+    var hotel = ViewBag.Hotel as TravelWeb.Models.Hotel;
+}
+
+<!-- Header -->
+<div class="data-card mb-4">
+    <div class="data-card-header">
+        <h5>
+            <span class="card-icon" style="background:linear-gradient(135deg,#06b6d4,#22d3ee);"><i class="fas fa-hotel"></i></span>
+            🏨 @hotel?.Name
+        </h5>
+        <a href="/Admin/Hotels" class="btn-admin" style="background:linear-gradient(135deg,#64748b,#94a3b8);box-shadow:none;">
+            <i class="fas fa-arrow-left me-1"></i>Về danh sách KS
+        </a>
+    </div>
+    <div class="d-flex gap-3" style="font-size:13.5px;color:#64748b;">
+        <span><i class="fas fa-map-marker-alt me-1" style="color:var(--accent-red);"></i>@hotel?.Address</span>
+        <span>@for (int i = 0; i < (hotel?.StarRating ?? 0); i++) { <i class="fas fa-star" style="color:#fbbf24;font-size:12px;"></i> }</span>
+        <span><i class="fas fa-door-open me-1"></i>@Model.Count loại phòng</span>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Danh sách phòng -->
+    <div class="col-lg-7">
+        <div class="data-card">
+            <div class="data-card-header">
+                <h5><span class="card-icon"><i class="fas fa-bed"></i></span>Danh sách phòng</h5>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Ảnh</th>
+                            <th>Tên / Loại</th>
+                            <th>Giá/đêm</th>
+                            <th>Tối đa</th>
+                            <th>SL</th>
+                            <th>Trạng thái</th>
+                            <th style="text-align:center; width:90px;">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(r.ThumbnailUrl))
+                                    {
+                                        <img src="@r.ThumbnailUrl" style="width:52px;height:40px;object-fit:cover;border-radius:8px;" />
+                                    }
+                                    else
+                                    {
+                                        <div style="width:52px;height:40px;background:#f1f5f9;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;">🛏</div>
+                                    }
+                                </td>
+                                <td>
+                                    <strong style="font-size:13.5px;">@(r.RoomName ?? r.RoomType)</strong>
+                                    <div style="font-size:12px;color:#94a3b8;">@r.RoomType</div>
+                                </td>
+                                <td><strong style="color:#10b981;">@r.PricePerNight.ToString("N0")đ</strong></td>
+                                <td style="font-size:13px;color:#64748b;">@r.MaxOccupancy người</td>
+                                <td>
+                                    <span style="background:#ede9fe;color:#5b21b6;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:700;">@r.Quantity</span>
+                                </td>
+                                <td><span class="badge-status badge-@r.Status">@r.Status</span></td>
+                                <td style="text-align:center;">
+                                    <button type="button"
+                                            onclick="openEdit(@r.RoomId,'@Html.Raw(r.RoomType)','@Html.Raw((r.RoomName ?? "").Replace("'","\'"))','@r.PricePerNight','@r.MaxOccupancy','@r.Quantity','@Html.Raw((r.Amenities ?? "").Replace("'","\'"))','@Html.Raw((r.Description ?? "").Replace("'","\'"))','@r.Status')"
+                                            style="background:#fef3c7;color:#92400e;border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;margin-right:4px;" title="Sửa">
+                                        <i class="fas fa-edit" style="font-size:12px;"></i>
+                                    </button>
+                                    <form asp-action="DeleteRoom" method="post" style="display:inline"
+                                          onsubmit="return confirm('Xóa phòng «@(r.RoomName ?? r.RoomType)»?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.RoomId" />
+                                        <button type="submit" style="background:#fee2e2;color:#991b1b;border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;" title="Xóa">
+                                            <i class="fas fa-trash" style="font-size:12px;"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr><td colspan="7" style="text-align:center;padding:40px;color:#94a3b8;">
+                                <i class="fas fa-bed" style="font-size:2rem;display:block;margin-bottom:10px;opacity:.3;"></i>
+                                Chưa có phòng nào
+                            </td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form thêm phòng -->
+    <div class="col-lg-5">
+        <div class="data-card" style="position:sticky;top:76px;">
+            <div class="data-card-header">
+                <h5><span class="card-icon" style="background:linear-gradient(135deg,#10b981,#34d399);"><i class="fas fa-plus"></i></span>Thêm loại phòng</h5>
+            </div>
+            <form asp-action="CreateRoom" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="HotelId" value="@hotel?.HotelId" />
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Loại phòng <span style="color:#ef4444;">*</span></label>
+                        <select name="RoomType" class="form-select" required>
+                            <option value="Standard">Standard</option>
+                            <option value="Superior">Superior</option>
+                            <option value="Deluxe">Deluxe</option>
+                            <option value="Suite">Suite</option>
+                            <option value="Junior Suite">Junior Suite</option>
+                            <option value="Family">Family</option>
+                            <option value="Bungalow">Bungalow</option>
+                            <option value="Villa">Villa</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Giá/đêm (đ) <span style="color:#ef4444;">*</span></label>
+                        <input type="number" name="PricePerNight" class="form-control" required min="0" step="50000" placeholder="1500000" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Tên phòng (tùy chọn)</label>
+                        <input type="text" name="RoomName" class="form-control" placeholder="VD: Phòng Deluxe hướng biển" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Tối đa (người)</label>
+                        <input type="number" name="MaxOccupancy" class="form-control" value="2" min="1" max="10" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Số lượng phòng</label>
+                        <input type="number" name="Quantity" class="form-control" value="1" min="1" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Tiện ích phòng</label>
+                        <input type="text" name="Amenities" class="form-control" placeholder="TV,Điều hòa,Wifi,Minibar" />
+                        <small class="text-muted">Cách nhau bởi dấu phẩy</small>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Mô tả</label>
+                        <textarea name="Description" class="form-control" rows="2" placeholder="Mô tả ngắn về phòng..."></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Ảnh phòng</label>
+                        <input type="file" name="imageFile" accept="image/*" class="form-control"
+                               onchange="previewImg(this,'roomPrev')" />
+                        <img id="roomPrev" style="display:none;margin-top:8px;height:120px;width:100%;object-fit:cover;border-radius:8px;" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Trạng thái</label>
+                        <select name="Status" class="form-select">
+                            <option value="active">✅ Đang cho thuê</option>
+                            <option value="inactive">⏸ Tạm dừng</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn-admin w-100" style="background:linear-gradient(135deg,#10b981,#34d399);box-shadow:0 2px 8px rgba(16,185,129,.35);padding:11px;">
+                            <i class="fas fa-plus me-2"></i>Thêm phòng này
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ══ MODAL SỬA PHÒNG ══ -->
+<div id="editModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:16px;padding:28px 32px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.25);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;">
+            <h5 style="font-size:16px;font-weight:800;margin:0;color:#0f172a;">✏️ Cập nhật phòng</h5>
+            <button onclick="closeEdit()" style="background:#f1f5f9;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;color:#64748b;">✕</button>
+        </div>
+
+        <form asp-action="EditRoom" method="post" enctype="multipart/form-data" id="editForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="HotelId" value="@hotel?.HotelId" />
+            <input type="hidden" name="RoomId" id="e_RoomId" />
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Loại phòng <span style="color:#ef4444;">*</span></label>
+                    <select name="RoomType" id="e_RoomType" class="form-select" required>
+                        <option value="Standard">Standard</option>
+                        <option value="Superior">Superior</option>
+                        <option value="Deluxe">Deluxe</option>
+                        <option value="Suite">Suite</option>
+                        <option value="Junior Suite">Junior Suite</option>
+                        <option value="Family">Family</option>
+                        <option value="Bungalow">Bungalow</option>
+                        <option value="Villa">Villa</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Giá/đêm (đ) <span style="color:#ef4444;">*</span></label>
+                    <input type="number" name="PricePerNight" id="e_Price" class="form-control" required min="0" step="50000" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Tên phòng</label>
+                    <input type="text" name="RoomName" id="e_Name" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Tối đa (người)</label>
+                    <input type="number" name="MaxOccupancy" id="e_MaxOcc" class="form-control" min="1" max="20" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Số lượng phòng</label>
+                    <input type="number" name="Quantity" id="e_Qty" class="form-control" min="1" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Tiện ích (cách bởi dấu phẩy)</label>
+                    <input type="text" name="Amenities" id="e_Amenities" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Mô tả</label>
+                    <textarea name="Description" id="e_Desc" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Ảnh mới (để trống = giữ nguyên)</label>
+                    <input type="file" name="imageFile" accept="image/*" class="form-control"
+                           onchange="previewImg(this,'editImgPrev')" />
+                    <img id="editImgPrev" style="display:none;margin-top:8px;height:110px;width:100%;object-fit:cover;border-radius:8px;" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Trạng thái</label>
+                    <select name="Status" id="e_Status" class="form-select">
+                        <option value="active">✅ Đang cho thuê</option>
+                        <option value="inactive">⏸ Tạm dừng</option>
+                    </select>
+                </div>
+                <div class="col-12 d-flex gap-2 pt-2">
+                    <button type="button" onclick="closeEdit()" class="btn btn-secondary flex-grow-1">Hủy</button>
+                    <button type="submit" class="btn-admin flex-grow-1" style="justify-content:center;padding:10px;">
+                        <i class="fas fa-save me-2"></i>Lưu cập nhật
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function previewImg(input, id) {
+    const el = document.getElementById(id);
+    if (input.files && input.files[0]) {
+        const r = new FileReader();
+        r.onload = e => { el.src = e.target.result; el.style.display = 'block'; };
+        r.readAsDataURL(input.files[0]);
+    }
+}
+
+function openEdit(id, type, name, price, maxOcc, qty, amenities, desc, status) {
+    document.getElementById('e_RoomId').value   = id;
+    document.getElementById('e_Name').value     = name;
+    document.getElementById('e_Price').value    = price;
+    document.getElementById('e_MaxOcc').value   = maxOcc;
+    document.getElementById('e_Qty').value      = qty;
+    document.getElementById('e_Amenities').value = amenities;
+    document.getElementById('e_Desc').value     = desc;
+    document.getElementById('e_Status').value   = status;
+    // Set dropdown
+    const sel = document.getElementById('e_RoomType');
+    for (let o of sel.options) { if (o.value === type) { o.selected = true; break; } }
+    // Reset image preview
+    document.getElementById('editImgPrev').style.display = 'none';
+    // Show modal
+    const modal = document.getElementById('editModal');
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeEdit() {
+    document.getElementById('editModal').style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+// Đóng khi click nền
+document.getElementById('editModal').addEventListener('click', function(e) {
+    if (e.target === this) closeEdit();
+});
+</script>
+}

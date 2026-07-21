@@ -1,0 +1,91 @@
+@model List<TravelWeb.Models.Hotel>
+@{
+    ViewData["Title"] = "Quản lý Khách sạn";
+    Layout = "_AdminLayout";
+}
+
+<div class="data-card">
+    <div class="data-card-header">
+        <h5>
+            <span class="card-icon" style="background:linear-gradient(135deg,#06b6d4,#22d3ee);"><i class="fas fa-hotel"></i></span>
+            Khách sạn
+            <span style="background:#ede9fe;color:#5b21b6;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:700;margin-left:6px;">@Model.Count</span>
+        </h5>
+        <a href="/Admin/CreateHotel" class="btn-admin"><i class="fas fa-plus"></i> Thêm khách sạn</a>
+    </div>
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th style="width:60px;">#</th>
+                    <th style="width:80px;">Ảnh</th>
+                    <th>Tên khách sạn</th>
+                    <th>Điểm đến</th>
+                    <th>Sao</th>
+                    <th>Phòng</th>
+                    <th>Giá từ</th>
+                    <th>Trạng thái</th>
+                    <th style="width:120px; text-align:center;">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var h in Model)
+                {
+                    <tr>
+                        <td><span style="background:#f1f5f9;color:#64748b;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">@h.HotelId</span></td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(h.ThumbnailUrl))
+                            {
+                                <img src="@h.ThumbnailUrl" style="width:52px;height:40px;object-fit:cover;border-radius:8px;" />
+                            }
+                            else
+                            {
+                                <div style="width:52px;height:40px;background:#f1f5f9;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;">🏨</div>
+                            }
+                        </td>
+                        <td>
+                            <strong style="color:#0f172a;">@h.Name</strong>
+                            @if (h.IsFeatured)
+                            {
+                                <span style="background:#fef3c7;color:#92400e;font-size:10px;padding:2px 7px;border-radius:10px;margin-left:6px;font-weight:700;">Nổi bật</span>
+                            }
+                            <div style="font-size:12px;color:#94a3b8;">@h.Address</div>
+                        </td>
+                        <td style="color:#64748b;font-size:13.5px;">@h.Destination?.Name</td>
+                        <td style="color:#fbbf24;">
+                            @for (int i = 0; i < h.StarRating; i++) { <i class="fas fa-star" style="font-size:11px;"></i> }
+                        </td>
+                        <td>
+                            <a href="/Admin/HotelRooms/@h.HotelId" style="background:#ede9fe;color:#5b21b6;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;text-decoration:none;">
+                                @(h.Rooms?.Count ?? 0) phòng
+                            </a>
+                        </td>
+                        <td style="font-weight:700;color:var(--accent-green);">
+                            @((h.Rooms?.Any() == true ? h.Rooms.Min(r => r.PricePerNight) : 0).ToString("N0"))đ
+                        </td>
+                        <td><span class="badge-status badge-@h.Status">@h.Status</span></td>
+                        <td style="text-align:center;">
+                            <a href="/Admin/EditHotel/@h.HotelId" style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:#fef3c7;color:#92400e;text-decoration:none;margin-right:4px;" title="Sửa">
+                                <i class="fas fa-edit" style="font-size:13px;"></i>
+                            </a>
+                            <form asp-action="DeleteHotel" method="post" style="display:inline" onsubmit="return confirm('Xóa khách sạn «@h.Name»?')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@h.HotelId" />
+                                <button type="submit" style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:#fee2e2;color:#991b1b;border:none;cursor:pointer;" title="Xóa">
+                                    <i class="fas fa-trash" style="font-size:13px;"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="9" style="text-align:center;padding:48px;color:#94a3b8;">
+                        <i class="fas fa-hotel" style="font-size:2rem;display:block;margin-bottom:12px;opacity:.3;"></i>
+                        Chưa có khách sạn nào. <a href="/Admin/CreateHotel" style="color:#6366f1;">Thêm ngay</a>
+                    </td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

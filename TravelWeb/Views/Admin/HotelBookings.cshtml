@@ -1,0 +1,168 @@
+@model List<TravelWeb.Models.HotelBooking>
+@{
+    ViewData["Title"] = "Quản lý Đặt phòng KS";
+    Layout = "_AdminLayout";
+    string? currentStatus = ViewBag.Status as string;
+}
+
+<div class="data-card">
+    <div class="data-card-header">
+        <h5>
+            <span class="card-icon" style="background:linear-gradient(135deg,#ec4899,#f472b6);"><i class="fas fa-bed"></i></span>
+            Đặt phòng khách sạn
+            <span style="background:#ede9fe;color:#5b21b6;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:700;margin-left:6px;">@Model.Count</span>
+        </h5>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="/Admin/HotelBookings"
+               class="btn btn-sm @(string.IsNullOrEmpty(currentStatus) ? "btn-secondary" : "btn-outline-secondary")">
+                Tất cả
+            </a>
+            <a href="/Admin/HotelBookings?status=pending"
+               class="btn btn-sm @(currentStatus == "pending" ? "btn-warning" : "btn-outline-warning")">
+                Chờ duyệt
+            </a>
+            <a href="/Admin/HotelBookings?status=confirmed"
+               class="btn btn-sm @(currentStatus == "confirmed" ? "btn-success" : "btn-outline-success")">
+                Đã xác nhận
+            </a>
+            <a href="/Admin/HotelBookings?status=cancelled"
+               class="btn btn-sm @(currentStatus == "cancelled" ? "btn-danger" : "btn-outline-danger")">
+                Đã hủy
+            </a>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Khách hàng</th>
+                    <th>Khách sạn</th>
+                    <th>Phòng</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Đêm</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th style="width:130px; text-align:center;">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model)
+                {
+                    <tr>
+                        <td><strong style="color:#6366f1;">#@b.BookingCode</strong></td>
+                        <td>
+                            <div style="font-weight:600; font-size:13.5px;">@b.ContactName</div>
+                            <div style="font-size:12px; color:#94a3b8;">@b.ContactPhone</div>
+                        </td>
+                        <td style="font-size:13.5px; font-weight:600;">@b.Hotel?.Name</td>
+                        <td style="font-size:13px; color:#64748b;">@(b.Room?.RoomName ?? b.Room?.RoomType)</td>
+                        <td style="font-size:13px;">@b.CheckIn.ToString("dd/MM/yyyy")</td>
+                        <td style="font-size:13px;">@b.CheckOut.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <span style="background:#f1f5f9;color:#475569;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;">
+                                @b.Nights đêm
+                            </span>
+                        </td>
+                        <td><strong style="color:#10b981;">@b.FinalAmount.ToString("N0")đ</strong></td>
+                        <td>
+                            <span class="badge-status badge-@b.BookingStatus">@b.BookingStatus</span>
+                        </td>
+                        <td style="text-align:center;">
+                            <div class="d-flex gap-1 justify-content-center flex-wrap">
+                                @if (b.BookingStatus == "pending")
+                                {
+                                    <form asp-action="UpdateHotelBookingStatus" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id"     value="@b.HotelBookingId" />
+                                        <input type="hidden" name="status" value="confirmed" />
+                                        <button type="submit"
+                                                style="background:#d1fae5;color:#065f46;border:none;padding:5px 10px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;"
+                                                title="Xác nhận">
+                                            <i class="fas fa-check"></i> Duyệt
+                                        </button>
+                                    </form>
+                                    <form asp-action="UpdateHotelBookingStatus" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id"     value="@b.HotelBookingId" />
+                                        <input type="hidden" name="status" value="cancelled" />
+                                        <button type="submit"
+                                                style="background:#fee2e2;color:#991b1b;border:none;padding:5px 10px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;"
+                                                onclick="return confirm('Hủy đặt phòng này?')"
+                                                title="Hủy">
+                                            <i class="fas fa-times"></i> Hủy
+                                        </button>
+                                    </form>
+                                }
+                                @if (b.BookingStatus == "confirmed")
+                                {
+                                    <form asp-action="UpdateHotelBookingStatus" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id"     value="@b.HotelBookingId" />
+                                        <input type="hidden" name="status" value="completed" />
+                                        <button type="submit"
+                                                style="background:#dbeafe;color:#1e40af;border:none;padding:5px 10px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;"
+                                                title="Hoàn thành">
+                                            <i class="fas fa-flag-checkered"></i> Xong
+                                        </button>
+                                    </form>
+                                }
+                                @if (b.BookingStatus == "cancelled" || b.BookingStatus == "completed")
+                                {
+                                    <span style="font-size:12px;color:#94a3b8;">—</span>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="10" style="text-align:center;padding:48px;color:#94a3b8;">
+                            <i class="fas fa-bed" style="font-size:2rem;display:block;margin-bottom:12px;opacity:.3;"></i>
+                            Không có đặt phòng nào
+                            @if (!string.IsNullOrEmpty(currentStatus))
+                            {
+                                <span>với trạng thái "<strong>@currentStatus</strong>"</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Thống kê nhanh -->
+<div class="row g-3 mt-1">
+    <div class="col-md-3">
+        <div class="stat-card indigo">
+            <div class="stat-card-icon"><i class="fas fa-bed"></i></div>
+            <p>Tổng đặt phòng</p>
+            <h3>@Model.Count</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card amber">
+            <div class="stat-card-icon"><i class="fas fa-clock"></i></div>
+            <p>Chờ xác nhận</p>
+            <h3>@Model.Count(b => b.BookingStatus == "pending")</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card green">
+            <div class="stat-card-icon"><i class="fas fa-check-circle"></i></div>
+            <p>Đã xác nhận</p>
+            <h3>@Model.Count(b => b.BookingStatus == "confirmed")</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card teal">
+            <div class="stat-card-icon"><i class="fas fa-dollar-sign"></i></div>
+            <p>Doanh thu</p>
+            <h3 style="font-size:18px;">@Model.Where(b => b.BookingStatus != "cancelled").Sum(b => b.FinalAmount).ToString("N0")đ</h3>
+        </div>
+    </div>
+</div>

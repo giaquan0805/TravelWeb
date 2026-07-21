@@ -1,0 +1,34 @@
+@model TravelWeb.Models.Contact
+@{
+    ViewData["Title"] = "Chi tiết Liên hệ";
+    Layout = "_AdminLayout";
+}
+
+<div class="data-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0"><i class="fas fa-envelope-open me-2"></i>@Model.Subject</h5>
+        <a href="/Admin/Contacts" class="btn btn-secondary">Quay lại</a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4"><strong>Họ tên:</strong> @Model.FullName</div>
+        <div class="col-md-4"><strong>Email:</strong> @Model.Email</div>
+        <div class="col-md-4"><strong>SĐT:</strong> @Model.Phone</div>
+        <div class="col-md-4"><strong>Trạng thái:</strong> <span class="badge bg-info text-dark">@Model.Status</span></div>
+        <div class="col-md-4"><strong>Ngày gửi:</strong> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+    </div>
+
+    <hr />
+    <h6>Nội dung</h6>
+    <div class="p-3 bg-light rounded">@Model.Message</div>
+
+    <div class="mt-4">
+        <form asp-action="UpdateContactStatus" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.ContactId" />
+            <input type="hidden" name="status" value="replied" />
+            <button class="btn-admin"><i class="fas fa-check me-1"></i> Đánh dấu đã phản hồi</button>
+        </form>
+        <a href="mailto:@Model.Email?subject=Re: @Model.Subject" class="btn btn-outline-primary ms-2"><i class="fas fa-paper-plane me-1"></i> Gửi email</a>
+    </div>
+</div>
